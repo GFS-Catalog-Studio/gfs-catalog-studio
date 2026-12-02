@@ -45,6 +45,9 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 @media(max-width:600px){.wrap{padding:0}.head{padding:12px}.brand{font-size:18px}h1{font-size:25px}.panel{padding:13px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 3px 8px}.product-grid .card-body{padding:7px}.product-grid .product-img{height:clamp(230px,43vw,310px)}.product-grid .price{font-size:15px}.product-name{font-size:13px}.product-actions{gap:5px}.product-actions a{font-size:11px;padding:7px 3px;min-height:36px}.catalogue-hero{height:38vh;min-height:210px}.catalogue-identity h1{font-size:21px}}.public-catalogue>header,.public-catalogue>footer{display:none}.public-catalogue .wrap{padding:0}
 /* Keep every product image window exactly the same size on every screen. */
 .public-catalogue .product-grid .product-img{display:block!important;box-sizing:border-box!important;width:100%!important;height:clamp(220px,58vw,280px)!important;min-height:clamp(220px,58vw,280px)!important;max-height:clamp(220px,58vw,280px)!important;aspect-ratio:auto!important;object-fit:fill!important;object-position:center!important;padding:0!important;margin:0!important;background:#fff!important;flex:0 0 clamp(220px,58vw,280px)!important}
+
+/* International subscription preview */
+.subscription-page{max-width:560px;margin:22px auto;padding:18px}.subscription-price{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:16px;margin:14px 0}.subscription-amount{font-size:30px;font-weight:900;line-height:1.2;color:var(--green)}.subscription-note{font-size:12px;color:var(--muted)}.subscription-page .btn{width:100%;margin-top:12px}.subscription-page select,.subscription-page input{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -52,9 +55,37 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 <main class="wrap">
 <section id="loading" class="notice">Loading GFS Catalog Studio…</section>
 <section id="setup" class="panel hidden"><h2>Connection problem</h2><p id="setupMsg" class="muted">The app could not connect. Please check the Supabase configuration.</p></section>
+
+<section id="subscribe" class="panel subscription-page hidden">
+ <div class="brand">GFS CATALOG STUDIO</div>
+ <p class="muted">Monthly subscription</p>
+ <h1>Give your business its own catalogue link.</h1>
+ <div class="subscription-price">
+  <div class="tiny muted">Official subscription price</div>
+  <div class="subscription-amount">₦2,000 <span style="font-size:15px;color:var(--ink)">/ month</span></div>
+  <div class="subscription-note">Your official GFS subscription price stays in Nigerian naira.</div>
+ </div>
+ <label for="subscriptionPhone">Phone number (include your country code)</label>
+ <input id="subscriptionPhone" type="tel" inputmode="tel" autocomplete="tel" value="+234" placeholder="+234 801 234 5678">
+ <label for="subscriptionCountry">Your country</label>
+ <select id="subscriptionCountry">
+  <option value="NG">🇳🇬 Nigeria</option><option value="GB">🇬🇧 United Kingdom</option><option value="US">🇺🇸 United States</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="GH">🇬🇭 Ghana</option><option value="ZA">🇿🇦 South Africa</option><option value="KE">🇰🇪 Kenya</option><option value="AE">🇦🇪 United Arab Emirates</option><option value="IN">🇮🇳 India</option><option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Germany</option><option value="ES">🇪🇸 Spain</option><option value="IE">🇮🇪 Ireland</option><option value="NL">🇳🇱 Netherlands</option><option value="CN">🇨🇳 China</option><option value="OTHER">Other country</option>
+ </select>
+ <div class="subscription-price" aria-live="polite">
+  <div class="tiny muted">Estimated local equivalent</div>
+  <div id="localSubscriptionPrice" class="subscription-amount">Loading estimate…</div>
+  <div id="subscriptionRateNote" class="subscription-note">Using the latest available reference exchange rate.</div>
+ </div>
+ <p class="subscription-note">This is an estimate for display only, not a promise that your card will be charged in this currency. Paystack checkout currency depends on the currencies enabled for the GFS merchant account. Your bank may convert the payment.</p>
+ <button id="subscriptionContinue" class="btn green" type="button" disabled>Payment setup in progress</button>
+ <p id="subscriptionMsg" class="msg" role="status">The payment connection will be enabled after the merchant payment credentials are configured.</p>
+ <p class="tiny muted">Exchange-rate estimates provided by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.</p>
+ <p><a href="?">← Back to sign in</a></p>
+</section>
+
 <section id="login" class="panel hidden">
 <h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
-<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button></div></form><p id="loginMsg" class="msg"></p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button></div></form><p id="loginMsg" class="msg"></p><p class="tiny muted"><a href="?subscribe=1">View monthly subscription pricing</a></p>
 </section>
 
 <section id="owner" class="hidden">
@@ -163,12 +194,54 @@ function setTab(tabId){
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 
+
+const subscriptionCountries={
+ NG:{name:"Nigeria",dial:"234",currency:"NGN",symbol:"₦"},GB:{name:"United Kingdom",dial:"44",currency:"GBP",symbol:"£"},US:{name:"United States",dial:"1",currency:"USD",symbol:"$"},CA:{name:"Canada",dial:"1",currency:"CAD",symbol:"CA$"},AU:{name:"Australia",dial:"61",currency:"AUD",symbol:"A$"},GH:{name:"Ghana",dial:"233",currency:"GHS",symbol:"GH₵"},ZA:{name:"South Africa",dial:"27",currency:"ZAR",symbol:"R"},KE:{name:"Kenya",dial:"254",currency:"KES",symbol:"KSh"},AE:{name:"United Arab Emirates",dial:"971",currency:"AED",symbol:"د.إ"},IN:{name:"India",dial:"91",currency:"INR",symbol:"₹"},FR:{name:"France",dial:"33",currency:"EUR",symbol:"€"},DE:{name:"Germany",dial:"49",currency:"EUR",symbol:"€"},ES:{name:"Spain",dial:"34",currency:"EUR",symbol:"€"},IE:{name:"Ireland",dial:"353",currency:"EUR",symbol:"€"},NL:{name:"Netherlands",dial:"31",currency:"EUR",symbol:"€"},CN:{name:"China",dial:"86",currency:"CNY",symbol:"¥"},OTHER:{name:"Other country",dial:"",currency:"USD",symbol:"$"}
+};
+let subscriptionRates=null,subscriptionRatesDate=null;
+function detectSubscriptionCountry(){
+ const digits=String($("subscriptionPhone").value||"").replace(/\D/g,"");
+ if(!digits)return;
+ const matches=Object.entries(subscriptionCountries).filter(([code,c])=>code!=="OTHER"&&c.dial&&digits.startsWith(c.dial)).sort((a,b)=>b[1].dial.length-a[1].dial.length);
+ if(matches.length){$("subscriptionCountry").value=matches[0][0];renderSubscriptionEstimate();}
+}
+function formatSubscriptionMoney(value,currency){
+ try{return new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:currency==="JPY"||currency==="KRW"?0:2}).format(value);}
+ catch(_){return currency+" "+Number(value).toFixed(2);}
+}
+async function loadSubscriptionRates(){
+ const cached=(()=>{try{return JSON.parse(localStorage.getItem("gfs_ngn_fx_cache")||"null");}catch(_){return null;}})();
+ if(cached&&cached.savedAt&&Date.now()-cached.savedAt<23*60*60*1000&&cached.rates){subscriptionRates=cached.rates;subscriptionRatesDate=cached.date;return;}
+ const response=await fetch("https://open.er-api.com/v6/latest/NGN",{cache:"no-store"});
+ if(!response.ok)throw new Error("Exchange-rate service is temporarily unavailable.");
+ const data=await response.json();
+ if(data.result!=="success"||!data.rates)throw new Error("Exchange-rate service did not return usable rates.");
+ subscriptionRates=data.rates;subscriptionRatesDate=data.time_last_update_utc||data.time_last_update_unix||"latest";
+ try{localStorage.setItem("gfs_ngn_fx_cache",JSON.stringify({savedAt:Date.now(),date:subscriptionRatesDate,rates:subscriptionRates}));}catch(_){}
+}
+function renderSubscriptionEstimate(){
+ const selected=subscriptionCountries[$("subscriptionCountry").value]||subscriptionCountries.OTHER;
+ const amount=subscriptionRates?.[selected.currency];
+ if(selected.currency==="NGN"){$("localSubscriptionPrice").textContent="₦2,000";$("subscriptionRateNote").textContent="Nigeria · Official subscription currency.";return;}
+ if(typeof amount!=="number"){$("localSubscriptionPrice").textContent="Estimate unavailable";$("subscriptionRateNote").textContent="Your official price remains ₦2,000. Please check again later.";return;}
+ $("localSubscriptionPrice").textContent=formatSubscriptionMoney(2000*amount,selected.currency);
+ $("subscriptionRateNote").textContent=selected.name+" · Indicative reference rate"+(subscriptionRatesDate?" · Updated "+subscriptionRatesDate:"")+".";
+}
+async function initSubscriptionPage(){
+ $("subscriptionCountry").addEventListener("change",renderSubscriptionEstimate);
+ $("subscriptionPhone").addEventListener("change",detectSubscriptionCountry);
+ $("subscriptionPhone").addEventListener("blur",detectSubscriptionCountry);
+ try{await loadSubscriptionRates();renderSubscriptionEstimate();}
+ catch(error){$("localSubscriptionPrice").textContent="Estimate unavailable";$("subscriptionRateNote").textContent="Your official price remains ₦2,000. "+error.message;}
+}
+
 async function start(){
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   const params=new URLSearchParams(location.search),store=params.get("store");
   hide("loading");
   if(store){await loadCatalogue(store,params.get("product"));return;}
+  if(params.get("subscribe")==="1"){show("subscribe");await initSubscriptionPage();return;}
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   currentUser=session?.user||null;
   if(!currentUser){show("login");return;}
