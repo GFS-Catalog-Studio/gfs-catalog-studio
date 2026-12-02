@@ -313,7 +313,8 @@ $("signupForm").addEventListener("submit",async e=>{
  if(data.session){location.href=location.pathname;}
  else msg("signupMsg","Account created. Please check your email for the confirmation link, then sign in here.");
 });
-\nasync function start(){
+
+async function start(){
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   const params=new URLSearchParams(location.search),store=params.get("store");
