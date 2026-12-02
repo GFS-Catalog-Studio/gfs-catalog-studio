@@ -85,10 +85,41 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 
 <section id="login" class="panel hidden">
 <h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
-<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button></div></form><p id="loginMsg" class="msg"></p><p class="tiny muted"><a href="?subscribe=1">View monthly subscription pricing</a></p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button></div></form><p id="loginMsg" class="msg"></p><p class="tiny muted">New to GFS? <a href="?signup=1">Create a customer account</a> · <a href="?subscribe=1">View subscription price</a></p>
 </section>
 
-<section id="owner" class="hidden">
+
+<section id="signup" class="panel subscription-page hidden">
+ <div class="brand">GFS CATALOG STUDIO</div>
+ <h1>Create your customer account</h1>
+ <p class="muted">Create an account to build and manage your own business catalogue.</p>
+ <form id="signupForm">
+  <label for="signupName">Your name</label><input id="signupName" autocomplete="name" required>
+  <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required>
+  <label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required>
+  <button class="btn green" style="width:100%;margin-top:14px" type="submit">Create account</button>
+ </form>
+ <p id="signupMsg" class="msg" role="status"></p>
+ <p class="tiny muted">Already have an account? <a href="?">Sign in</a></p>
+</section>
+
+<section id="customerDashboard" class="hidden">
+ <div class="row between"><div><h1>My catalogue dashboard</h1><p class="muted">Create and manage your own business catalogue.</p></div><span class="status">CUSTOMER</span></div>
+ <div id="customerSubscription" class="panel">
+  <h2>Monthly subscription</h2><div id="customerSubscriptionStatus" class="notice">Checking your subscription…</div>
+  <div class="subscription-price"><div class="tiny muted">Official subscription price</div><div class="subscription-amount">₦2,000 <span style="font-size:15px;color:var(--ink)">/ month</span></div><div class="subscription-note">Paystack checkout is currently in Nigerian naira.</div></div>
+  <label for="customerPhone">Phone number (include country code)</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+234 801 234 5678" value="+234">
+  <label for="customerCountry">Country</label><select id="customerCountry"><option value="NG">Nigeria</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="OTHER">Other</option></select>
+  <button id="customerPayButton" class="btn green" style="width:100%;margin-top:12px" type="button">Pay ₦2,000 and activate</button>
+  <button id="verifyPaymentButton" class="btn plain" style="width:100%;margin-top:8px" type="button">I've paid — check my payment</button>
+  <p id="customerPaymentMsg" class="msg" role="status"></p>
+  <p class="tiny muted">Your catalogues and products remain saved if your subscription expires, but editing and uploads pause until you renew.</p>
+ </div>
+ <div id="customerContent" class="hidden">
+  <div class="tabs"><button class="tab active" data-tab="businessTab" type="button">My business catalogues</button><button class="tab" data-tab="productsTab" type="button">Manage products</button></div>
+ </div>
+</section>
+\n<section id="owner" class="hidden">
 <div class="row between"><div><h1>Owner dashboard</h1><p class="muted">Manage businesses, products, menus, workers and catalogue publishing.</p></div><span class="status">OWNER</span></div>
 <div class="tabs"><button class="tab active" data-tab="businessTab">Businesses</button><button class="tab" data-tab="productsTab">Products</button><button class="tab" data-tab="workersTab">Workers</button><button class="tab" data-tab="jobsTab">Work assignments</button></div>
 
@@ -184,7 +215,7 @@ const waUrl=(number,text)=>"https://wa.me/"+String(number||"").replace(/\D/g,"")
 let db=null,currentUser=null,profile=null,businesses=[],workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
 function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
-function hideMain(){["login","owner","worker","catalogue","setup"].forEach(hide);}
+function hideMain(){["login","signup","customerDashboard","owner","worker","catalogue","setup"].forEach(hide);}
 function setTab(tabId){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tabId));
  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tabId));
@@ -235,13 +266,59 @@ async function initSubscriptionPage(){
  catch(error){$("localSubscriptionPrice").textContent="Estimate unavailable";$("subscriptionRateNote").textContent="Your official price remains ₦2,000. "+error.message;}
 }
 
-async function start(){
+
+async function loadCustomerSubscription(){
+ const {data,error}=await db.from("subscriptions").select("status,current_period_start,current_period_end,last_payment_reference").eq("user_id",currentUser.id).maybeSingle();
+ if(error){$("customerSubscriptionStatus").textContent="Could not check your subscription: "+error.message;return;}
+ const now=Date.now(),end=data?.current_period_end?new Date(data.current_period_end).getTime():0;
+ const active=data?.status==="active"&&end>now;
+ $("customerSubscriptionStatus").textContent=active
+  ?"Active · Your catalogue tools are unlocked until "+new Date(end).toLocaleString()
+  :(data?.status==="active"?"Your subscription has expired. Renew to continue managing your catalogue.":"Your subscription is not active yet. Pay ₦2,000 to unlock your catalogue dashboard.");
+ if(active){hide("customerSubscription");show("customerContent");await loadBusinesses();}
+ else{show("customerSubscription");hide("customerContent");}
+}
+async function beginCustomerPayment(){
+ const phone=$("customerPhone").value.trim(),country=$("customerCountry").value;
+ msg("customerPaymentMsg","Connecting securely to Paystack…");
+ $("customerPayButton").disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke("gfs-initialize-subscription",{body:{phone,country}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data?.authorization_url)throw new Error("Paystack did not return a checkout link.");
+  location.href=data.authorization_url;
+ }catch(error){msg("customerPaymentMsg",error.message||"Could not start payment.",true);$("customerPayButton").disabled=false;}
+}
+async function verifyCustomerPayment(){
+ const params=new URLSearchParams(location.search),reference=params.get("reference");
+ if(!reference){msg("customerPaymentMsg","No payment reference found. If you have paid, use the reference from your Paystack receipt or return from checkout.",true);return;}
+ msg("customerPaymentMsg","Checking payment confirmation…");
+ const {data,error}=await db.functions.invoke("gfs-verify-subscription-payment",{body:{reference}});
+ if(error){msg("customerPaymentMsg",error.message||"Payment verification failed.",true);return;}
+ if(data?.success){msg("customerPaymentMsg","Payment confirmed. Your subscription is active.");history.replaceState({}, "", location.pathname);await loadCustomerSubscription();}
+ else msg("customerPaymentMsg",data?.message||"Payment is not confirmed yet.",true);
+}
+$("customerPayButton").addEventListener("click",beginCustomerPayment);
+$("verifyPaymentButton").addEventListener("click",verifyCustomerPayment);
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg("signupMsg","Creating your customer account…");
+ const {data,error}=await db.auth.signUp({
+  email:$("signupEmail").value.trim(),
+  password:$("signupPassword").value,
+  options:{data:{display_name:$("signupName").value.trim(),account_type:"customer"}}
+ });
+ if(error){msg("signupMsg",error.message,true);return;}
+ if(data.session){location.href=location.pathname;}
+ else msg("signupMsg","Account created. Please check your email for the confirmation link, then sign in here.");
+});
+\nasync function start(){
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   const params=new URLSearchParams(location.search),store=params.get("store");
   hide("loading");
   if(store){await loadCatalogue(store,params.get("product"));return;}
-  if(params.get("subscribe")==="1"){show("subscribe");await initSubscriptionPage();return;}
+  if(params.get("subscribe")==="1"){show("subscribe");await initSubscriptionPage();return;}\n  if(params.get("signup")==="1"){show("signup");return;}
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   currentUser=session?.user||null;
   if(!currentUser){show("login");return;}
@@ -262,9 +339,9 @@ $("loginForm").addEventListener("submit",async e=>{
 $("topSignOut").onclick=async()=>{await db.auth.signOut();location.href=location.pathname;};
 
 async function loadBusinesses(){
- const {data,error}=await db.from("businesses").select("*").order("created_at",{ascending:false});
+ let businessQuery=db.from("businesses").select("*").order("created_at",{ascending:false});\n if(profile?.role==="customer")businessQuery=businessQuery.eq("owner_id",currentUser.id);\n const {data,error}=await businessQuery;
  if(error){$("businessList").textContent=error.message;return;}
- businesses=data||[];
+ businesses=(profile?.role==="customer"?(data||[]).filter(b=>b.owner_id===currentUser.id):(data||[]));
  const opts='<option value="">Choose a business</option>'+businesses.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
  $("productBusiness").innerHTML=opts;$("jobBusiness").innerHTML=opts;
  if(!businesses.length){$("businessList").className="empty";$("businessList").textContent="No businesses added yet.";return;}
@@ -297,7 +374,7 @@ async function uploadSingleImage(file,folder){
  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Use JPG, PNG, WEBP or GIF images.");
  if(file.size>10*1024*1024)throw new Error("Each image must be 10 MB or smaller.");
  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-70);
- const path=folder+"/"+crypto.randomUUID()+"-"+safe;
+ const path=(profile?.role==="customer"?currentUser.id+"/":"")+folder+"/"+crypto.randomUUID()+"-"+safe;
  const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
  if(error)throw error;
  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
