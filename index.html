@@ -119,7 +119,8 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
   <div class="tabs"><button class="tab active" data-tab="businessTab" type="button">My business catalogues</button><button class="tab" data-tab="productsTab" type="button">Manage products</button></div>
  </div>
 </section>
-\n<section id="owner" class="hidden">
+
+<section id="owner" class="hidden">
 <div class="row between"><div><h1>Owner dashboard</h1><p class="muted">Manage businesses, products, menus, workers and catalogue publishing.</p></div><span class="status">OWNER</span></div>
 <div class="tabs"><button class="tab active" data-tab="businessTab">Businesses</button><button class="tab" data-tab="productsTab">Products</button><button class="tab" data-tab="workersTab">Workers</button><button class="tab" data-tab="jobsTab">Work assignments</button></div>
 
@@ -318,7 +319,8 @@ $("signupForm").addEventListener("submit",async e=>{
   const params=new URLSearchParams(location.search),store=params.get("store");
   hide("loading");
   if(store){await loadCatalogue(store,params.get("product"));return;}
-  if(params.get("subscribe")==="1"){show("subscribe");await initSubscriptionPage();return;}\n  if(params.get("signup")==="1"){show("signup");return;}
+  if(params.get("subscribe")==="1"){show("subscribe");await initSubscriptionPage();return;}
+  if(params.get("signup")==="1"){show("signup");return;}
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   currentUser=session?.user||null;
   if(!currentUser){show("login");return;}
@@ -328,6 +330,7 @@ $("signupForm").addEventListener("submit",async e=>{
   show("topSignOut");
   if(p.role==="owner"){show("owner");await loadBusinesses();}
   else if(p.role==="worker"){show("worker");await loadWorkerDashboard();}
+  else if(p.role==="customer"){show("customerDashboard");$("customerContent").appendChild($("businessTab"));$("customerContent").appendChild($("productsTab"));await loadCustomerSubscription();const returnParams=new URLSearchParams(location.search);if(returnParams.get("payment")==="success"&&returnParams.get("reference"))await verifyCustomerPayment();}
   else throw new Error("This account does not have a valid role.");
  }catch(e){hide("loading");hideMain();show("setup");$("setupMsg").textContent=e.message||"Could not start the app.";}
 }
@@ -339,7 +342,9 @@ $("loginForm").addEventListener("submit",async e=>{
 $("topSignOut").onclick=async()=>{await db.auth.signOut();location.href=location.pathname;};
 
 async function loadBusinesses(){
- let businessQuery=db.from("businesses").select("*").order("created_at",{ascending:false});\n if(profile?.role==="customer")businessQuery=businessQuery.eq("owner_id",currentUser.id);\n const {data,error}=await businessQuery;
+ let businessQuery=db.from("businesses").select("*").order("created_at",{ascending:false});
+ if(profile?.role==="customer")businessQuery=businessQuery.eq("owner_id",currentUser.id);
+ const {data,error}=await businessQuery;
  if(error){$("businessList").textContent=error.message;return;}
  businesses=(profile?.role==="customer"?(data||[]).filter(b=>b.owner_id===currentUser.id):(data||[]));
  const opts='<option value="">Choose a business</option>'+businesses.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
