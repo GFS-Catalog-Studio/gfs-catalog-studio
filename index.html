@@ -77,7 +77,7 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
   <div id="subscriptionRateNote" class="subscription-note">Using the latest available reference exchange rate.</div>
  </div>
  <p class="subscription-note">This is an estimate for display only, not a promise that your card will be charged in this currency. Paystack checkout currency depends on the currencies enabled for the GFS merchant account. Your bank may convert the payment.</p>
- <button id="subscriptionContinue" class="btn green" type="button" disabled>Payment setup in progress</button>
+ <button id="subscriptionContinue" class="btn green" type="button">Create account to continue</button>
  <p id="subscriptionMsg" class="msg" role="status">The payment connection will be enabled after the merchant payment credentials are configured.</p>
  <p class="tiny muted">Exchange-rate estimates provided by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.</p>
  <p><a href="?">← Back to sign in</a></p>
@@ -260,6 +260,7 @@ function renderSubscriptionEstimate(){
  $("subscriptionRateNote").textContent=selected.name+" · Indicative reference rate"+(subscriptionRatesDate?" · Updated "+subscriptionRatesDate:"")+".";
 }
 async function initSubscriptionPage(){
+ $("subscriptionContinue").onclick=()=>{location.href=location.pathname+"?signup=1";};
  $("subscriptionCountry").addEventListener("change",renderSubscriptionEstimate);
  $("subscriptionPhone").addEventListener("change",detectSubscriptionCountry);
  $("subscriptionPhone").addEventListener("blur",detectSubscriptionCountry);
@@ -301,6 +302,11 @@ async function verifyCustomerPayment(){
  else msg("customerPaymentMsg",data?.message||"Payment is not confirmed yet.",true);
 }
 $("customerPayButton").addEventListener("click",beginCustomerPayment);
+$("customerPhone").addEventListener("blur",()=>{
+ const digits=String($("customerPhone").value||"").replace(/\D/g,"");
+ const found=Object.entries(subscriptionCountries).filter(([code,c])=>code!=="OTHER"&&c.dial&&digits.startsWith(c.dial)).sort((a,b)=>b[1].dial.length-a[1].dial.length)[0];
+ if(found)$("customerCountry").value=found[0];
+});
 $("verifyPaymentButton").addEventListener("click",verifyCustomerPayment);
 $("signupForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("signupMsg","Creating your customer account…");
