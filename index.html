@@ -116,6 +116,7 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
   <p class="tiny muted">Your catalogues and products remain saved if your subscription expires, but editing and uploads pause until you renew.</p>
  </div>
  <div id="customerContent" class="hidden">
+  <div class="notice row between"><span id="customerActiveStatus">Your subscription is active.</span><button id="customerRenewButton" class="btn plain" type="button">Renew subscription</button></div>
   <div class="tabs"><button class="tab active" data-tab="businessTab" type="button">My business catalogues</button><button class="tab" data-tab="productsTab" type="button">Manage products</button></div>
  </div>
 </section>
@@ -277,7 +278,7 @@ async function loadCustomerSubscription(){
  $("customerSubscriptionStatus").textContent=active
   ?"Active · Your catalogue tools are unlocked until "+new Date(end).toLocaleString()
   :(data?.status==="active"?"Your subscription has expired. Renew to continue managing your catalogue.":"Your subscription is not active yet. Pay ₦2,000 to unlock your catalogue dashboard.");
- if(active){hide("customerSubscription");show("customerContent");await loadBusinesses();}
+ if(active){$("customerActiveStatus").textContent="Subscription active until "+new Date(end).toLocaleDateString()+". Your catalogue tools are unlocked.";hide("customerSubscription");show("customerContent");await loadBusinesses();}
  else{show("customerSubscription");hide("customerContent");}
 }
 async function beginCustomerPayment(){
@@ -298,10 +299,11 @@ async function verifyCustomerPayment(){
  msg("customerPaymentMsg","Checking payment confirmation…");
  const {data,error}=await db.functions.invoke("gfs-verify-subscription-payment",{body:{reference}});
  if(error){msg("customerPaymentMsg",error.message||"Payment verification failed.",true);return;}
- if(data?.success){msg("customerPaymentMsg","Payment confirmed. Your subscription is active.");history.replaceState({}, "", location.pathname);await loadCustomerSubscription();}
+ if(data?.success){history.replaceState({}, "", location.pathname);await loadCustomerSubscription();$("customerActiveStatus").textContent="Payment confirmed. Your subscription is active.";show("customerContent");}
  else msg("customerPaymentMsg",data?.message||"Payment is not confirmed yet.",true);
 }
 $("customerPayButton").addEventListener("click",beginCustomerPayment);
+$("customerRenewButton").addEventListener("click",()=>{show("customerSubscription");hide("customerContent");});
 $("customerPhone").addEventListener("blur",()=>{
  const digits=String($("customerPhone").value||"").replace(/\D/g,"");
  const found=Object.entries(subscriptionCountries).filter(([code,c])=>code!=="OTHER"&&c.dial&&digits.startsWith(c.dial)).sort((a,b)=>b[1].dial.length-a[1].dial.length)[0];
