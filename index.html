@@ -166,9 +166,9 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setT
 async function start(){
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const params=new URLSearchParams(location.search),store=params.get("store");
+  const params=new URLSearchParams(location.search),store=params.get("store"),preview=params.get("preview")==="1";
   hide("loading");
-  if(store){await loadCatalogue(store,params.get("product"));return;}
+  if(store&&!preview){await loadCatalogue(store,params.get("product"),false);return;}
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   currentUser=session?.user||null;
   if(!currentUser){show("login");return;}
@@ -176,6 +176,7 @@ async function start(){
   if(pe)throw pe;if(!p||!p.active){await db.auth.signOut();throw new Error("This account is inactive or has no GFS profile. Contact the GFS owner.");}
   profile=p;$("userLabel").textContent=p.display_name||currentUser.email||"";
   show("topSignOut");
+  if(store&&preview){if(p.role!=="owner")throw new Error("Only the catalogue owner can preview an unpublished catalogue.");await loadCatalogue(store,params.get("product"),true);return;}
   if(p.role==="owner"){show("owner");await loadBusinesses();}
   else if(p.role==="worker"){show("worker");await loadWorkerDashboard();}
   else throw new Error("This account does not have a valid role.");
@@ -196,7 +197,8 @@ async function loadBusinesses(){
  $("productBusiness").innerHTML=opts;$("jobBusiness").innerHTML=opts;
  if(!businesses.length){$("businessList").className="empty";$("businessList").textContent="No businesses added yet.";return;}
  $("businessList").className="grid";
- $("businessList").innerHTML=businesses.map(b=>`<div class="panel"><strong>${esc(b.name)}</strong><p class="muted tiny">${esc(b.slug)}</p><p><span class="status">${b.is_published?"PUBLISHED":"UNPUBLISHED"}</span></p><p><a href="${esc(publicUrl(b.slug))}" target="_blank" rel="noopener">Open public catalogue</a></p><div class="row"><button class="btn plain" type="button" data-copy="${esc(publicUrl(b.slug))}">Copy link</button><button class="btn plain" type="button" data-business-info="${b.id}">Edit business details</button><button class="btn ${b.is_published?"pink":"green"}" type="button" data-publish="${b.id}" data-state="${b.is_published}">${b.is_published?"Unpublish":"Publish"}</button></div></div>`).join("");
+ $("businessList").innerHTML=businesses.map(b=>`<div class="panel"><strong>${esc(b.name)}</strong><p class="muted tiny">${esc(b.slug)}</p><p><span class="status">${b.is_published?"PUBLISHED":"UNPUBLISHED"}</span></p><p><a href="${esc(publicUrl(b.slug))}" target="_blank" rel="noopener">Open public catalogue</a></p><div class="row"><button class="btn plain" type="button" data-preview="${esc(b.slug)}">Preview catalogue</button><button class="btn plain" type="button" data-copy="${esc(publicUrl(b.slug))}">Copy link</button><button class="btn plain" type="button" data-business-info="${b.id}">Edit business details</button><button class="btn ${b.is_published?"pink":"green"}" type="button" data-publish="${b.id}" data-state="${b.is_published}">${b.is_published?"Unpublish":"Publish"}</button></div></div>`).join("");
+ document.querySelectorAll("[data-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.preview)+"&preview=1","_blank","noopener"));
  document.querySelectorAll("[data-copy]").forEach(btn=>btn.onclick=()=>copyText(btn.dataset.copy,btn));
  document.querySelectorAll("[data-publish]").forEach(btn=>btn.onclick=()=>togglePublish(btn.dataset.publish,btn.dataset.state==="true"));
  document.querySelectorAll("[data-business-info]").forEach(btn=>btn.onclick=()=>editBusinessInfo(businesses.find(x=>x.id===btn.dataset.businessInfo)));
@@ -214,7 +216,7 @@ $("businessForm").addEventListener("submit",async e=>{
   const logoFile=$("businessLogo").files[0],coverFile=$("businessCover").files[0];
   const logoUrl=logoFile?await uploadSingleImage(logoFile,"business-logos"):null;
   const coverUrl=coverFile?await uploadSingleImage(coverFile,"business-covers"):null;
-  const payload={owner_id:currentUser.id,name:$("businessName").value.trim(),slug:slugify($("businessSlug").value),whatsapp_number:$("businessWhatsapp").value.trim(),catalogue_type:$("businessCatalogueType").value||"products",instagram_url:$("businessInstagram").value.trim()||null,description:$("businessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,business_location:$("businessLocation").value.trim()||null,delivery_time:$("deliveryTime").value.trim()||null,delivery_info:$("deliveryInfo").value.trim()||null,payment_terms:$("paymentTerms").value.trim()||null,is_published:true};
+  const payload={owner_id:currentUser.id,name:$("businessName").value.trim(),slug:slugify($("businessSlug").value),whatsapp_number:$("businessWhatsapp").value.trim(),catalogue_type:$("businessCatalogueType").value||"products",instagram_url:$("businessInstagram").value.trim()||null,description:$("businessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,business_location:$("businessLocation").value.trim()||null,delivery_time:$("deliveryTime").value.trim()||null,delivery_info:$("deliveryInfo").value.trim()||null,payment_terms:$("paymentTerms").value.trim()||null,is_published:false};
   const {error}=await db.from("businesses").insert(payload);if(error)throw error;
   msg("businessMsg","Catalogue created successfully.");e.target.reset();await loadBusinesses();
  }catch(err){msg("businessMsg",err.message||"Could not create catalogue.",true);}
@@ -474,12 +476,14 @@ document.addEventListener("click",e=>{
  try{openPhotoViewer(JSON.parse(img.dataset.images||"[]"),Number(img.dataset.imageIndex||0));}catch(_){}
 });
 
-async function loadCatalogue(slug,productCode){
+async function loadCatalogue(slug,productCode,preview=false){
  hideMain();show("catalogue");
- const {data:b,error}=await db.from("businesses").select("*").eq("slug",slug).eq("is_published",true).maybeSingle();
+ let businessQuery=db.from("businesses").select("*").eq("slug",slug);
+ if(preview){businessQuery=businessQuery.eq("owner_id",currentUser.id);}else{businessQuery=businessQuery.eq("is_published",true);}
+ const {data:b,error}=await businessQuery.maybeSingle();
  if(error||!b){$("catalogueHeader").innerHTML="<h1>Catalogue not found</h1><p class='muted'>This catalogue may be unpublished or the link may be incorrect.</p>";return;}
  document.body.classList.add("public-catalogue");
- $("catalogueHeader").innerHTML=`${b.cover_url?`<img class="catalogue-hero" src="${esc(b.cover_url)}" alt="${esc(b.name)} cover">`:""}<div class="catalogue-identity">${b.logo_url?`<img class="logo" src="${esc(b.logo_url)}" alt="${esc(b.name)} logo">`:""}<div><h1>${esc(b.name)}</h1><span class="tiny muted">${b.catalogue_type==="menu"?"MENU":"PRODUCT CATALOGUE"}</span></div></div><p class="catalogue-description">${esc(b.description||(b.catalogue_type==="menu"?"Explore our menu below.":"Browse our products below."))}</p>${b.instagram_url?`<p style="padding:0 16px 10px;margin:0"><a href="${esc(b.instagram_url)}" target="_blank" rel="noopener">Visit Instagram</a></p>`:""}${b.business_location?`<p style="padding:0 16px;margin:0 0 5px"><strong>Business location:</strong> ${esc(b.business_location)}</p>`:""}${b.delivery_time?`<p style="padding:0 16px;margin:0 0 5px"><strong>Delivery timeframe:</strong> ${esc(b.delivery_time)}</p>`:""}${b.delivery_info?`<p style="padding:0 16px;margin:0 0 5px"><strong>Delivery:</strong> ${esc(b.delivery_info)}</p>`:""}${b.payment_terms?`<p style="padding:0 16px;margin:0 0 12px"><strong>Payment:</strong> ${esc(b.payment_terms)}</p>`:""}`;
+ $("catalogueHeader").innerHTML=`${preview?`<div class="notice" style="margin:0;border-radius:0"><strong>PREVIEW MODE</strong> — Only you can see this catalogue. It is not published yet. <a href="${esc(location.pathname)}">Return to dashboard</a></div>`:""}${b.cover_url?`<img class="catalogue-hero" src="${esc(b.cover_url)}" alt="${esc(b.name)} cover">`:""}<div class="catalogue-identity">${b.logo_url?`<img class="logo" src="${esc(b.logo_url)}" alt="${esc(b.name)} logo">`:""}<div><h1>${esc(b.name)}</h1><span class="tiny muted">${b.catalogue_type==="menu"?"MENU":"PRODUCT CATALOGUE"}</span></div></div><p class="catalogue-description">${esc(b.description||(b.catalogue_type==="menu"?"Explore our menu below.":"Browse our products below."))}</p>${b.instagram_url?`<p style="padding:0 16px 10px;margin:0"><a href="${esc(b.instagram_url)}" target="_blank" rel="noopener">Visit Instagram</a></p>`:""}${b.business_location?`<p style="padding:0 16px;margin:0 0 5px"><strong>Business location:</strong> ${esc(b.business_location)}</p>`:""}${b.delivery_time?`<p style="padding:0 16px;margin:0 0 5px"><strong>Delivery timeframe:</strong> ${esc(b.delivery_time)}</p>`:""}${b.delivery_info?`<p style="padding:0 16px;margin:0 0 5px"><strong>Delivery:</strong> ${esc(b.delivery_info)}</p>`:""}${b.payment_terms?`<p style="padding:0 16px;margin:0 0 12px"><strong>Payment:</strong> ${esc(b.payment_terms)}</p>`:""}`;
  if(productCode){
   const query=db.from("products").select("*").eq("business_id",b.id).eq("is_active",true);
   const {data:p,error:productError}=productCode.startsWith("id:")?await query.eq("id",productCode.slice(3)).maybeSingle():await query.ilike("product_code",productCode).maybeSingle();
