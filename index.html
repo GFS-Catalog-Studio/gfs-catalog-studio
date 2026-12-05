@@ -291,7 +291,7 @@ $("customerProductForm").addEventListener("submit",async e=>{
   const bid=$("customerProductBusiness").value;
   if(!businesses.some(b=>b.id===bid))throw new Error("Choose one of your catalogues.");
   const urls=await uploadProductImages(bid,["customerProductImage1","customerProductImage2","customerProductImage3"]);
-  const payload=productPayload(bid,$("customerProductName").value,"",$("customerProductPrice").value,$("customerProductDescription").value,urls,"","",$("customerProductCategory").value,$("customerProductSizes").value);
+  const payload=productPayload(bid,$("customerProductName").value,"",$("customerProductPrice").value,$("customerProductDescription").value,urls,"",$("customerProductCategory").value,$("customerProductSizes").value);
   const {error}=await db.from("products").insert(payload);if(error)throw error;
   e.target.reset();msg("customerProductMsg","Product added. Its GFS product code is assigned automatically.");await loadCustomerProducts();
  }catch(err){msg("customerProductMsg",err.message||"Could not add product.",true);}
