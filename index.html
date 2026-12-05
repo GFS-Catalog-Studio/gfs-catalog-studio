@@ -181,7 +181,7 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
   <div class="row between"><h2>Edit product</h2><button id="cancelProductEdit" class="btn plain" type="button">Close</button></div>
   <form id="editProductForm">
    <label>Product name *</label><input id="editName" required>
-   <div class="grid"><div><label>Product code</label><input id="editCode"></div><div><label>Price (optional)</label><input id="editPrice" type="number" min="0" step="0.01"></div></div><label>Sizes (optional)</label><input id="editSizes" type="text" placeholder="e.g. S, M, L, XL or 38–44">
+   <div class="grid"><div><label>GFS product code (automatic)</label><input id="editCode" readonly><p class="tiny muted">This code is assigned by GFS and cannot be changed.</p></div><div><label>Price (optional)</label><input id="editPrice" type="number" min="0" step="0.01"></div></div><label>Sizes (optional)</label><input id="editSizes" type="text" placeholder="e.g. S, M, L, XL or 38–44">
    <label>Category</label><select id="editCategory"><option value="">Choose category</option><option>Clothing</option><option>Bags</option><option>Beauty</option><option>Jewellery & Accessories</option><option>Electronics</option><option>Food</option><option>Breakfast</option><option>Main dishes</option><option>Rice dishes</option><option>Soups & swallow</option><option>Snacks</option><option>Drinks</option><option>Desserts</option><option>Packages</option><option>Services</option><option>Other</option></select>
    <label>Description</label><textarea id="editDescription"></textarea>
    <label>Availability</label><select id="editAvailability"><option value="">Not specified</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option><option value="available_on_request">Available on request</option></select>
@@ -441,7 +441,7 @@ function syncItemFormLabels(businessSelectId,nameId,codeId,categoryId){
  const nameLabel=$(nameId).closest("div").querySelector("label");
  if(nameLabel)nameLabel.textContent=isMenu?"Menu item / service name *":"Product name *";
  const codeLabel=$(codeId).closest("div").querySelector("label");
- if(codeLabel)codeLabel.textContent=isMenu?"Item code (optional)":"Product code (optional)";
+ if(codeLabel)codeLabel.textContent="GFS code (assigned automatically)";
  const categoryLabel=$(categoryId).previousElementSibling;
  if(categoryLabel)categoryLabel.textContent=isMenu?"Menu category *":"Product category *";
 }
