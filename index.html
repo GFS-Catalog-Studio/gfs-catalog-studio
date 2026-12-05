@@ -54,7 +54,30 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 <section id="setup" class="panel hidden"><h2>Connection problem</h2><p id="setupMsg" class="muted">The app could not connect. Please check the Supabase configuration.</p></section>
 <section id="login" class="panel hidden">
 <h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
-<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button></div></form><p id="loginMsg" class="msg"></p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button><button class="btn plain" id="showRegister" type="button">Create customer account</button></div></form><p id="loginMsg" class="msg"></p>
+</section>
+<section id="register" class="panel hidden">
+<h1>Create your customer account</h1><p class="muted">Register to start your own GFS Catalog Studio catalogue.</p>
+<form id="registerForm">
+<label>Your name *</label><input id="registerName" required autocomplete="name">
+<label>Email address *</label><input id="registerEmail" type="email" required autocomplete="email">
+<label>Create password *</label><input id="registerPassword" type="password" minlength="8" required autocomplete="new-password">
+<label>Phone / WhatsApp number *</label><input id="registerPhone" type="tel" required placeholder="e.g. 08012345678">
+<div class="row" style="margin-top:15px"><button class="btn green" type="submit">Create account</button><button class="btn plain" id="backToLogin" type="button">Back to sign in</button></div>
+</form><p id="registerMsg" class="msg"></p>
+</section>
+<section id="customer" class="hidden">
+<div class="row between"><div><h1>Customer dashboard</h1><p class="muted">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span class="status">CUSTOMER</span></div>
+<div class="panel"><h2>Your subscription</h2><p id="customerSubscriptionStatus" class="muted">Checking your subscription…</p>
+<form id="customerPaymentForm">
+<label>Choose how many months to pay for</label>
+<select id="customerMonths"><option value="1">1 month — ₦2,000</option><option value="2">2 months — ₦4,000</option><option value="3">3 months — ₦6,000</option><option value="6">6 months — ₦12,000</option><option value="12">12 months — ₦24,000</option></select>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500"><input id="customerAutoRenew" type="checkbox" style="width:auto;margin-top:5px"> I agree to automatic monthly renewal after my selected paid period. GFS may charge ₦2,000 monthly using my saved card authorization until I cancel.</label>
+<p class="tiny muted">Automatic renewal requires card payment. You can leave this unchecked and renew manually.</p>
+<label>Phone number *</label><input id="customerPhone" type="tel" required placeholder="e.g. 08012345678">
+<button class="btn green" type="submit">Continue to secure payment</button>
+</form><p id="customerPaymentMsg" class="msg"></p></div>
+<div class="panel"><h2>Your catalogue</h2><p id="customerCatalogueInfo" class="muted">Your catalogue setup tools will appear here after subscription activation.</p><div id="customerBusinessList"></div></div>
 </section>
 
 <section id="owner" class="hidden">
@@ -153,7 +176,7 @@ const waUrl=(number,text)=>"https://wa.me/"+String(number||"").replace(/\D/g,"")
 let db=null,currentUser=null,profile=null,businesses=[],workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
 function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
-function hideMain(){["login","owner","worker","catalogue","setup"].forEach(hide);}
+function hideMain(){["login","register","customer","owner","worker","catalogue","setup"].forEach(hide);}
 function setTab(tabId){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tabId));
  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tabId));
@@ -187,6 +210,56 @@ $("loginForm").addEventListener("submit",async e=>{
  const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
  if(error){msg("loginMsg",error.message,true);return;}location.href=location.pathname;
 });
+$("showRegister").onclick=()=>{hide("login");show("register");};
+$("backToLogin").onclick=()=>{hide("register");show("login");};
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg("registerMsg","Creating your account…");
+ const {data,error}=await db.auth.signUp({
+  email:$("registerEmail").value.trim(),
+  password:$("registerPassword").value,
+  options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"}}
+ });
+ if(error){msg("registerMsg",error.message,true);return;}
+ if(data.session){location.href=location.pathname;return;}
+ msg("registerMsg","Account created. Check your email for the confirmation link, then return here and sign in.");
+});
+async function loadCustomerDashboard(){
+ const {data:sub,error}=await db.from("subscriptions").select("status,current_period_end,auto_renew,grace_period_ends_at").eq("user_id",currentUser.id).maybeSingle();
+ if(error) throw error;
+ if(sub && sub.status==="active"){
+  $("customerSubscriptionStatus").textContent="Active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal.");
+  $("customerCatalogueInfo").textContent="Your subscription is active. Catalogue creation and management are the next part being connected.";
+ } else if(sub && sub.status==="past_due"){
+  $("customerSubscriptionStatus").textContent="Payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore access.");
+ } else {
+  $("customerSubscriptionStatus").textContent="No active subscription yet. Choose a duration below to activate your catalogue service.";
+ }
+ const {data:owned,error:be}=await db.from("businesses").select("id,name,slug,is_published").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
+ if(be && !String(be.message||"").toLowerCase().includes("permission")) throw be;
+ $("customerBusinessList").innerHTML=(owned||[]).map(b=>'<p><strong>'+esc(b.name)+'</strong> · '+(b.is_published?"Published":"Not published")+'</p>').join("") || '<p class="muted">No catalogue has been created yet.</p>';
+}
+$("customerMonths").onchange=()=>{const n=Number($("customerMonths").value);$("customerPaymentForm").querySelector("button[type=submit]").textContent="Pay ₦"+(n*2000).toLocaleString("en-NG")+" securely";};
+$("customerPaymentForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg("customerPaymentMsg","Preparing secure Paystack checkout…");
+ const {data,error}=await db.functions.invoke("gfs-initialize-subscription",{body:{
+  months:Number($("customerMonths").value),auto_renew:$("customerAutoRenew").checked,
+  phone:$("customerPhone").value.trim(),country:"NG"
+ }});
+ if(error){msg("customerPaymentMsg",error.message||"Could not start payment.",true);return;}
+ if(!data?.authorization_url){msg("customerPaymentMsg",data?.error||"Paystack did not return a payment link.",true);return;}
+ location.href=data.authorization_url;
+});
+async function handlePaymentReturn(params){
+ if(params.get("payment")!=="success")return;
+ const reference=params.get("reference");
+ if(!reference){msg("customerPaymentMsg","Payment reference is missing. Please contact GFS support.",true);return;}
+ msg("customerPaymentMsg","Confirming your payment securely…");
+ const {data,error}=await db.functions.invoke("gfs-verify-subscription-payment",{body:{reference}});
+ if(error || !data?.success){msg("customerPaymentMsg",data?.message||error?.message||"Payment is not confirmed yet. Refresh in a moment.",true);return;}
+ history.replaceState({},document.title,location.pathname);
+ msg("customerPaymentMsg","Payment confirmed. Your subscription is active.");
+ await loadCustomerDashboard();
+}
 $("topSignOut").onclick=async()=>{await db.auth.signOut();location.href=location.pathname;};
 
 async function loadBusinesses(){
