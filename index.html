@@ -74,9 +74,19 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 <select id="customerMonths"><option value="1">1 month — ₦2,000</option><option value="2">2 months — ₦4,000</option><option value="3">3 months — ₦6,000</option><option value="6">6 months — ₦12,000</option><option value="12">12 months — ₦24,000</option></select>
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500"><input id="customerAutoRenew" type="checkbox" style="width:auto;margin-top:5px"> I agree to automatic monthly renewal after my selected paid period. GFS may charge ₦2,000 monthly using my saved card authorization until I cancel.</label>
 <p class="tiny muted">Automatic renewal requires card payment. You can leave this unchecked and renew manually.</p>
-<label>Phone number *</label><input id="customerPhone" type="tel" required placeholder="e.g. 08012345678">
+<div class="panel"><label style="display:flex;gap:9px;align-items:flex-start;font-weight:600"><input id="customerSetupEnabled" type="checkbox" style="width:auto;margin-top:5px"> I want GFS to create my initial catalogue for me (optional).</label>
+<div id="customerSetupFields" class="hidden">
+<p class="tiny muted">GFS setup costs ₦100 per product. Enter any whole-number quantity; there is no 500-product package limit.</p>
+<label>How many products or menu items should GFS add? *</label><input id="customerSetupCount" type="number" min="1" step="1" placeholder="e.g. 100">
+<label>Business name *</label><input id="customerSetupBusinessName" placeholder="Your business name">
+<label>Business WhatsApp number *</label><input id="customerSetupWhatsapp" type="tel" placeholder="e.g. 2348012345678">
+<label>Catalogue type</label><select id="customerSetupType"><option value="products">Product catalogue</option><option value="menu">Food menu / services menu</option></select>
+</div></div>
+<label>Phone number for payment *</label><input id="customerPhone" type="tel" required placeholder="e.g. 08012345678">
+<p id="customerPaymentTotal" class="status">Total due: ₦2,000</p>
 <button class="btn green" type="submit">Continue to secure payment</button>
 </form><p id="customerPaymentMsg" class="msg"></p></div>
+<div class="panel"><h2>GFS catalogue setup requests</h2><div id="customerSetupOrders"><p class="muted">No setup requests yet.</p></div></div>
 <div class="panel"><h2>Create your catalogue</h2><p class="muted tiny">Create your business page. It stays unpublished until you choose to publish it.</p>
 <form id="customerBusinessForm">
 <label>Business name *</label><input id="customerBusinessName" required placeholder="e.g. Queen Beauty Store">
@@ -261,6 +271,9 @@ async function loadCustomerDashboard(){
  const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
  if(be) throw be;
  businesses=owned||[];
+ const {data:setupOrders,error:setupOrderError}=await db.from("gfs_catalogue_setup_orders").select("business_name,product_count,setup_fee_kobo,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(setupOrderError) throw setupOrderError;
+ $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
  $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
  document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
@@ -306,12 +319,34 @@ async function loadCustomerProducts(){
  document.querySelectorAll("[data-customer-active-product]").forEach(btn=>btn.onclick=()=>toggleProduct(btn.dataset.customerActiveProduct,btn.dataset.state==="true"));
 }
 $("customerProductBusiness").addEventListener("change",loadCustomerProducts);
-$("customerMonths").onchange=()=>{const n=Number($("customerMonths").value);$("customerPaymentForm").querySelector("button[type=submit]").textContent="Pay ₦"+(n*2000).toLocaleString("en-NG")+" securely";};
+function updateCustomerPaymentTotal(){
+ const months=Number($("customerMonths").value||1);
+ const setupOn=$("customerSetupEnabled").checked;
+ const count=setupOn?Number($("customerSetupCount").value||0):0;
+ const setupFee=count*100;
+ const total=months*2000+setupFee;
+ $("customerPaymentTotal").textContent="Subscription: ₦"+(months*2000).toLocaleString("en-NG")+" · GFS setup: ₦"+setupFee.toLocaleString("en-NG")+" · Total due: ₦"+total.toLocaleString("en-NG");
+ $("customerPaymentForm").querySelector("button[type=submit]").textContent="Pay ₦"+total.toLocaleString("en-NG")+" securely";
+}
+$("customerSetupEnabled").onchange=()=>{if($("customerSetupEnabled").checked)show("customerSetupFields");else hide("customerSetupFields");updateCustomerPaymentTotal();};
+["customerMonths","customerSetupCount"].forEach(id=>$(id).addEventListener("input",updateCustomerPaymentTotal));
+$("customerMonths").onchange=updateCustomerPaymentTotal;
+updateCustomerPaymentTotal();
 $("customerPaymentForm").addEventListener("submit",async e=>{
- e.preventDefault();msg("customerPaymentMsg","Preparing secure Paystack checkout…");
+ e.preventDefault();
+ if($("customerSetupEnabled").checked){
+  const count=Number($("customerSetupCount").value);
+  if(!Number.isSafeInteger(count)||count<1){msg("customerPaymentMsg","Enter a whole number of products, starting from 1.",true);return;}
+  if(!$("customerSetupBusinessName").value.trim()||$("customerSetupWhatsapp").value.trim().length<7){msg("customerPaymentMsg","Enter the business name and WhatsApp number for GFS setup.",true);return;}
+ }
+ msg("customerPaymentMsg","Preparing secure Paystack checkout…");
  const {data,error}=await db.functions.invoke("gfs-initialize-subscription",{body:{
   months:Number($("customerMonths").value),auto_renew:$("customerAutoRenew").checked,
-  phone:$("customerPhone").value.trim(),country:"NG"
+  phone:$("customerPhone").value.trim(),country:"NG",
+  setup_product_count:$("customerSetupEnabled").checked?Number($("customerSetupCount").value):0,
+  setup_business_name:$("customerSetupBusinessName").value.trim(),
+  setup_whatsapp_number:$("customerSetupWhatsapp").value.trim(),
+  setup_catalogue_type:$("customerSetupType").value
  }});
  if(error){msg("customerPaymentMsg",error.message||"Could not start payment.",true);return;}
  if(!data?.authorization_url){msg("customerPaymentMsg",data?.error||"Paystack did not return a payment link.",true);return;}
