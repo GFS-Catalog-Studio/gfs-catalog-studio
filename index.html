@@ -125,6 +125,7 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 <div class="grid"><div class="file-box"><label>Business logo (optional)</label><input id="businessLogo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="file-box"><label>Cover photo (optional)</label><input id="businessCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
 <div class="row" style="margin-top:14px"><button class="btn green" type="submit">Create catalogue</button></div></form><p id="businessMsg" class="msg"></p></div>
 <div class="panel"><div class="row between"><h2>Your businesses</h2><button id="refreshBusinesses" class="btn plain" type="button">Refresh</button></div><div id="businessList" class="empty">Loading businesses…</div></div>
+<div class="panel"><h2>GFS catalogue setup orders</h2><div id="ownerSetupOrders" class="empty">Loading setup orders…</div></div>
 </div>
 
 <div id="productsTab" class="tab-pane hidden">
@@ -369,6 +370,7 @@ async function loadBusinesses(){
  const {data,error}=await db.from("businesses").select("*").order("created_at",{ascending:false});
  if(error){$("businessList").textContent=error.message;return;}
  businesses=data||[];
+ await loadOwnerSetupOrders();
  const opts='<option value="">Choose a business</option>'+businesses.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
  $("productBusiness").innerHTML=opts;$("jobBusiness").innerHTML=opts;
  if(!businesses.length){$("businessList").className="empty";$("businessList").textContent="No businesses added yet.";return;}
@@ -378,6 +380,11 @@ async function loadBusinesses(){
  document.querySelectorAll("[data-copy]").forEach(btn=>btn.onclick=()=>copyText(btn.dataset.copy,btn));
  document.querySelectorAll("[data-publish]").forEach(btn=>btn.onclick=()=>togglePublish(btn.dataset.publish,btn.dataset.state==="true"));
  document.querySelectorAll("[data-business-info]").forEach(btn=>btn.onclick=()=>editBusinessInfo(businesses.find(x=>x.id===btn.dataset.businessInfo)));
+}
+async function loadOwnerSetupOrders(){
+ const {data,error}=await db.from("gfs_catalogue_setup_orders").select("*").order("created_at",{ascending:false});
+ if(error){$("ownerSetupOrders").textContent=error.message;return;}
+ $("ownerSetupOrders").innerHTML=(data||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+esc(o.whatsapp_number)+' · '+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+'</p><p class="tiny">Type: '+esc(o.catalogue_type)+' · Status: '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No paid GFS setup orders yet.</p>';
 }
 async function editBusinessInfo(b){if(!b)return;const location=prompt("Business location (optional):",b.business_location||"");if(location===null)return;const time=prompt("Delivery timeframe (optional):",b.delivery_time||"");if(time===null)return;const delivery=prompt("Delivery fee / arrangements (optional):",b.delivery_info||"");if(delivery===null)return;const payment=prompt("Payment terms (optional):",b.payment_terms||"");if(payment===null)return;const {error}=await db.from("businesses").update({business_location:location.trim()||null,delivery_time:time.trim()||null,delivery_info:delivery.trim()||null,payment_terms:payment.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){alert(error.message);return;}await loadBusinesses();}
 async function copyText(value,button){try{await navigator.clipboard.writeText(value);button.textContent="Copied!";}catch(e){prompt("Copy this link:",value);}}
