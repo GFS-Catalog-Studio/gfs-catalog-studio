@@ -222,7 +222,7 @@ async function start(){
   if(pe)throw pe;if(!p||!p.active){await db.auth.signOut();throw new Error("This account is inactive or has no GFS profile. Contact the GFS owner.");}
   profile=p;$("userLabel").textContent=p.display_name||currentUser.email||"";
   show("topSignOut");
-  if(store&&preview){if(p.role!=="owner")throw new Error("Only the catalogue owner can preview an unpublished catalogue.");await loadCatalogue(store,params.get("product"),true);return;}
+  if(store&&preview){if(p.role!=="owner"&&p.role!=="customer")throw new Error("Sign in with the account that owns this catalogue to preview it.");await loadCatalogue(store,params.get("product"),true);return;}
   if(p.role==="owner"){show("owner");await loadBusinesses();}
   else if(p.role==="worker"){show("worker");await loadWorkerDashboard();}
   else if(p.role==="customer"){show("customer");await loadCustomerDashboard();await handlePaymentReturn(params);}
