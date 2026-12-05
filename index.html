@@ -299,9 +299,11 @@ $("customerProductForm").addEventListener("submit",async e=>{
 async function loadCustomerProducts(){
  const bid=$("customerProductBusiness").value;
  if(!bid){$("customerProductsList").innerHTML='<p class="muted">Choose a catalogue above to view its products.</p>';return;}
- const {data,error}=await db.from("products").select("id,name,product_code,price,image_url,category,is_active").eq("business_id",bid).order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("*").eq("business_id",bid).order("created_at",{ascending:false});
  if(error){$("customerProductsList").textContent=error.message;return;}
- $("customerProductsList").innerHTML=(data||[]).map(p=>'<div class="panel"><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span></div>').join("")||'<p class="muted">No products added to this catalogue yet.</p>';
+ $("customerProductsList").innerHTML=(data||[]).map(p=>'<div class="panel"><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button></div></div>').join("")||'<p class="muted">No products added to this catalogue yet.</p>';
+ document.querySelectorAll("[data-customer-edit-product]").forEach(btn=>btn.onclick=()=>editProduct(data.find(p=>p.id===btn.dataset.customerEditProduct)));
+ document.querySelectorAll("[data-customer-active-product]").forEach(btn=>btn.onclick=()=>toggleProduct(btn.dataset.customerActiveProduct,btn.dataset.state==="true"));
 }
 $("customerProductBusiness").addEventListener("change",loadCustomerProducts);
 $("customerMonths").onchange=()=>{const n=Number($("customerMonths").value);$("customerPaymentForm").querySelector("button[type=submit]").textContent="Pay ₦"+(n*2000).toLocaleString("en-NG")+" securely";};
