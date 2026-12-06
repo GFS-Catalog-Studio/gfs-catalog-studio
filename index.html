@@ -69,6 +69,7 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 <section id="customer" class="hidden">
 <div class="row between"><div><h1>Customer dashboard</h1><p class="muted">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span class="status">CUSTOMER</span></div>
 <div class="panel"><h2>Your subscription</h2><p id="customerSubscriptionStatus" class="muted">Checking your subscription…</p>
+<button id="cancelRenewalBtn" class="btn plain hidden" type="button">Cancel automatic renewal</button><p id="customerRenewalMsg" class="msg"></p>
 <form id="customerPaymentForm">
 <label>Choose how many months to pay for</label>
 <select id="customerMonths"><option value="1">1 month — ₦2,000</option><option value="2">2 months — ₦4,000</option><option value="3">3 months — ₦6,000</option><option value="6">6 months — ₦12,000</option><option value="12">12 months — ₦24,000</option></select>
@@ -259,23 +260,33 @@ $("registerForm").addEventListener("submit",async e=>{
  msg("registerMsg","Account created. Check your email for the confirmation link, then return here and sign in.");
 });
 async function loadCustomerDashboard(){
- const {data:sub,error}=await db.from("subscriptions").select("status,current_period_end,auto_renew,grace_period_ends_at").eq("user_id",currentUser.id).maybeSingle();
+ const {data:sub,error}=await db.from("subscriptions").select("status,current_period_end,auto_renew,grace_period_ends_at,cancel_at_period_end").eq("user_id",currentUser.id).maybeSingle();
  if(error) throw error;
  if(sub && sub.status==="active"){
-  $("customerSubscriptionStatus").textContent="Active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal.");
+  $("customerSubscriptionStatus").textContent="Active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.cancel_at_period_end?" · Automatic renewal cancelled; access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
   $("customerCatalogueInfo").textContent="Your subscription is active. Catalogue creation and management are the next part being connected.";
  } else if(sub && sub.status==="past_due"){
   $("customerSubscriptionStatus").textContent="Payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore access.");
  } else {
   $("customerSubscriptionStatus").textContent="No active subscription yet. Choose a duration below to activate your catalogue service.";
  }
+ $("cancelRenewalBtn").classList.toggle("hidden",!(sub && sub.auto_renew && !sub.cancel_at_period_end && ["active","past_due"].includes(sub.status)));
+ $("cancelRenewalBtn").textContent=sub && sub.status==="past_due"?"Stop future automatic charges":"Cancel automatic renewal";
  const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
  if(be) throw be;
  businesses=owned||[];
  const {data:setupOrders,error:setupOrderError}=await db.from("gfs_catalogue_setup_orders").select("business_name,product_count,setup_fee_kobo,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(setupOrderError) throw setupOrderError;
  $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
- $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
+ $("cancelRenewalBtn").onclick=async()=>{
+ if(!confirm("Cancel automatic renewal? Your catalogue stays active until the paid period ends. No future monthly automatic charges will be made."))return;
+ $("customerRenewalMsg").textContent="Cancelling automatic renewal…";
+ const {data,error}=await db.functions.invoke("gfs-cancel-auto-renewal",{body:{}});
+ if(error||!data?.success){$("customerRenewalMsg").textContent=data?.error||error?.message||"Could not cancel renewal. Please try again.";return;}
+ $("customerRenewalMsg").textContent="Automatic renewal cancelled. Your paid access remains until "+new Date(data.access_until).toLocaleDateString("en-NG")+".";
+ await loadCustomerDashboard();
+};
+$("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
  document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
  document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
