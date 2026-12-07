@@ -279,6 +279,9 @@ async function loadCustomerDashboard(){
  const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
  if(be) throw be;
  businesses=owned||[];
+ const createCataloguePanel=$("customerBusinessForm").closest(".panel");
+ if(createCataloguePanel)createCataloguePanel.classList.toggle("hidden",businesses.length>0);
+ if(businesses.length>0)$("customerCatalogueInfo").textContent="You have one or more catalogues. Manage your existing catalogue below; each customer account can create one catalogue.";
  const {data:setupOrders,error:setupOrderError}=await db.from("gfs_catalogue_setup_orders").select("business_name,product_count,setup_fee_kobo,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(setupOrderError) throw setupOrderError;
  $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
