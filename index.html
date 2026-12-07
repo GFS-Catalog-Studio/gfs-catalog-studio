@@ -411,11 +411,49 @@ async function handlePaymentReturn(params){
 }
 $("topSignOut").onclick=async()=>{await db.auth.signOut();location.href=location.pathname;};
 
+let ownerSubscriptionCustomers=[];
+function ownerFormatDate(v){return v?new Date(v).toLocaleDateString("en-NG"):"—";}
+function ownerEffectiveStatus(sub){
+ if(!sub)return "No subscription";
+ if(sub.status==="active"&&sub.current_period_end&&new Date(sub.current_period_end)<new Date())return "Expired";
+ return (sub.status||"Unknown").replace(/\\b\\w/g,c=>c.toUpperCase()).replaceAll("_"," ");
+}
+async function loadOwnerSubscriptions(){
+ const list=$("ownerSubscriptionsList"),summary=$("ownerSubscriptionSummary"),select=$("ownerManualCustomer");
+ if(list)list.innerHTML='<p class="muted">Loading customers and payments…</p>';
+ const {data,error}=await db.rpc("gfs_owner_subscription_overview");
+ if(error){if(list)list.textContent="Could not load subscription overview: "+error.message;return;}
+ ownerSubscriptionCustomers=Array.isArray(data)?data:[];
+ if(select)select.innerHTML='<option value="">Choose customer</option>'+ownerSubscriptionCustomers.map(c=>'<option value="'+esc(c.user_id)+'">'+esc(c.display_name||c.email||c.user_id)+' — '+esc(c.email||"No email")+'</option>').join("");
+ const active=ownerSubscriptionCustomers.filter(c=>ownerEffectiveStatus(c.subscription)==="Active").length;
+ const expired=ownerSubscriptionCustomers.filter(c=>ownerEffectiveStatus(c.subscription)==="Expired").length;
+ const paid=ownerSubscriptionCustomers.reduce((n,c)=>n+(c.payments||[]).filter(p=>p.status==="success").reduce((x,p)=>x+Number(p.amount_kobo||0),0),0);
+ if(summary)summary.innerHTML='<div class="panel"><strong>'+ownerSubscriptionCustomers.length+'</strong><p class="tiny muted">Customer accounts</p></div><div class="panel"><strong>'+active+'</strong><p class="tiny muted">Active subscriptions</p></div><div class="panel"><strong>'+expired+'</strong><p class="tiny muted">Expired subscriptions</p></div><div class="panel"><strong>'+money(paid/100)+'</strong><p class="tiny muted">Recorded successful payments</p></div>';
+ if(!ownerSubscriptionCustomers.length){if(list)list.innerHTML='<p class="muted">No customer accounts registered yet. New customer registrations will appear here automatically.</p>';return;}
+ if(list)list.innerHTML=ownerSubscriptionCustomers.map(c=>{
+  const sub=c.subscription,status=ownerEffectiveStatus(sub),end=sub?ownerFormatDate(sub.current_period_end):"—";
+  const pay=(c.payments||[]).map(p=>'<div class="row between"><span>'+esc(p.provider==="manual"?"Manual transfer":"Paystack")+' · '+esc(p.payment_type==="setup_fee"?"Setup fee":(p.months_purchased===3?"Quarterly":p.months_purchased===6?"6 months":p.months_purchased===12?"Yearly":"Monthly"))+' · '+money(Number(p.amount_kobo||0)/100)+'</span><span class="tiny muted">'+esc(ownerFormatDate(p.paid_at||p.created_at))+' · '+esc(p.status)+'</span></div><p class="tiny muted">Ref: '+esc(p.reference||"—")+'</p>').join("")||'<p class="tiny muted">No payment records yet.</p>';
+  const cats=(c.businesses||[]).map(b=>'<div class="row between"><span><strong>'+esc(b.name)+'</strong><span class="tiny muted"> · '+Number(b.product_count||0)+' products · '+(b.is_published?"Published":"Unpublished")+'</span></span><a target="_blank" rel="noopener" href="'+esc(publicUrl(b.slug))+'">Open catalogue</a></div>').join("")||'<p class="tiny muted">No catalogue created yet.</p>';
+  return '<div class="panel"><div class="row between"><div><strong>'+esc(c.display_name||"Customer")+'</strong><p class="tiny muted">'+esc(c.email||c.user_id)+'</p></div><span class="status">'+esc(status.toUpperCase())+'</span></div><p class="tiny muted">Months recorded: '+(sub?Number(sub.months_paid||0):0)+' · Expires: '+end+' · Payment: '+(sub?(sub.provider==="manual"?"Manual":"Paystack"):"None")+'</p><p class="tiny muted">Automatic renewal: '+(sub&&sub.auto_renew&&!sub.cancel_at_period_end?"On":"Off")+(sub&&sub.cancel_at_period_end?" · Cancelled at period end":"")+'</p><h3>Catalogues</h3>'+cats+'<details><summary>Payment history ('+(c.payments||[]).length+')</summary>'+pay+'</details></div>';
+ }).join("");
+}
+$("refreshOwnerSubscriptions").onclick=loadOwnerSubscriptions;
+$("ownerManualPaymentForm").addEventListener("submit",async e=>{
+ e.preventDefault();const userId=$("ownerManualCustomer").value,months=Number($("ownerManualMonths").value),reference=$("ownerManualReference").value.trim();
+ if(!userId){msg("ownerManualPaymentMsg","Choose a customer first.",true);return;}
+ msg("ownerManualPaymentMsg","Recording confirmed payment…");
+ const {data,error}=await db.rpc("gfs_owner_record_manual_payment",{p_user_id:userId,p_months:months,p_reference:reference});
+ if(error){msg("ownerManualPaymentMsg",error.message,true);return;}
+ $("ownerManualReference").value="";
+ msg("ownerManualPaymentMsg","Manual payment recorded. Subscription active until "+ownerFormatDate(data.current_period_end)+".");
+ await loadOwnerSubscriptions();
+});
 async function loadBusinesses(){
  const {data,error}=await db.from("businesses").select("*").order("created_at",{ascending:false});
  if(error){$("businessList").textContent=error.message;return;}
  businesses=data||[];
  await loadOwnerSetupOrders();
+ await loadOwnerSubscriptions();
  const opts='<option value="">Choose a business</option>'+businesses.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
  $("productBusiness").innerHTML=opts;$("jobBusiness").innerHTML=opts;
  if(!businesses.length){$("businessList").className="empty";$("businessList").textContent="No businesses added yet.";return;}
