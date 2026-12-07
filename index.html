@@ -120,7 +120,19 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 
 <section id="owner" class="hidden">
 <div class="row between"><div><h1>Owner dashboard</h1><p class="muted">Manage businesses, products, menus, workers and catalogue publishing.</p></div><span class="status">OWNER</span></div>
-<div class="tabs"><button class="tab active" data-tab="businessTab">Businesses</button><button class="tab" data-tab="productsTab">Products</button><button class="tab" data-tab="workersTab">Workers</button><button class="tab" data-tab="jobsTab">Work assignments</button></div>
+<div class="tabs"><button class="tab active" data-tab="businessTab">Businesses</button><button class="tab" data-tab="subscriptionsTab">Subscriptions &amp; payments</button><button class="tab" data-tab="productsTab">Products</button><button class="tab" data-tab="workersTab">Workers</button><button class="tab" data-tab="jobsTab">Work assignments</button></div>
+<div id="subscriptionsTab" class="tab-pane hidden">
+ <div class="panel"><div class="row between"><div><h2>Customer subscriptions</h2><p class="muted tiny">See every customer, payment, renewal and catalogue in one place.</p></div><button id="refreshOwnerSubscriptions" class="btn plain" type="button">Refresh</button></div>
+ <div id="ownerSubscriptionSummary" class="grid"><p class="muted">Loading subscription overview…</p></div>
+ <div id="ownerSubscriptionsList"><p class="muted">Loading customers…</p></div></div>
+ <div class="panel"><h2>Record a manual payment</h2><p class="muted tiny">Use this only after you have confirmed the customer's transfer or cash payment. This activates or extends their subscription and records the receipt in payment history. Manual payments do not auto-renew.</p>
+ <form id="ownerManualPaymentForm">
+  <label>Customer account *</label><select id="ownerManualCustomer" required><option value="">Choose customer</option></select>
+  <label>Payment period *</label><select id="ownerManualMonths" required><option value="1">Monthly — ₦2,000</option><option value="3">Quarterly — ₦6,000</option><option value="6">6 months — ₦12,000</option><option value="12">Yearly — ₦24,000</option></select>
+  <label>Transfer receipt / payment reference *</label><input id="ownerManualReference" required minlength="3" placeholder="Enter bank transfer reference or receipt number">
+  <button class="btn green" type="submit">Record payment and activate subscription</button><p id="ownerManualPaymentMsg" class="msg"></p>
+ </form></div>
+</div>
 
 <div id="businessTab" class="tab-pane">
 <div class="panel"><h2>Create a business catalogue</h2>
