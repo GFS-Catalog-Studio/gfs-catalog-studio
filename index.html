@@ -291,12 +291,23 @@ async function loadCustomerDashboard(){
  await loadCustomerDashboard();
 };
 $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
- $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
+ $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
  document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){alert(error.message);return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
+ document.querySelectorAll("[data-customer-edit-business]").forEach(btn=>btn.onclick=()=>editCustomerBusiness(businesses.find(b=>b.id===btn.dataset.customerEditBusiness)));
  document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
  document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
  document.querySelectorAll("[data-customer-publish]").forEach(btn=>btn.onclick=()=>toggleCustomerPublish(btn.dataset.customerPublish,btn.dataset.state==="true"));
  await loadCustomerProducts();
+}
+async function editCustomerBusiness(b){
+ if(!b)return;
+ const name=prompt("Business name:",b.name||"");if(name===null)return;
+ const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
+ const whatsapp=prompt("WhatsApp number (include country code):",b.whatsapp_number||"");if(whatsapp===null)return;
+ const description=prompt("Business description:",b.description||"");if(description===null)return;
+ const {error}=await db.from("businesses").update({name:name.trim(),slug:slugify(slug),whatsapp_number:whatsapp.trim(),description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
+ if(error){alert(error.message||"Could not update business details.");return;}
+ await loadCustomerDashboard();
 }
 async function toggleCustomerPublish(id,published){
  const {error}=await db.from("businesses").update({is_published:!published,updated_at:new Date().toISOString()}).eq("id",id);
