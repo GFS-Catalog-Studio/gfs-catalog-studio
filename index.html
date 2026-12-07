@@ -302,7 +302,7 @@ $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</opt
  document.querySelectorAll("[data-customer-publish]").forEach(btn=>btn.onclick=()=>toggleCustomerPublish(btn.dataset.customerPublish,btn.dataset.state==="true"));
  await loadCustomerProducts();
 }
-async async function editCustomerBusiness(b){
+async function editCustomerBusiness(b){
  if(!b)return;
  const name=prompt("Business name:",b.name||"");if(name===null)return;
  const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
