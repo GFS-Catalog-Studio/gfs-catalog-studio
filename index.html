@@ -268,7 +268,7 @@ async function loadCustomerDashboard(){
  if(error) throw error;
  if(sub && sub.status==="active"){
   $("customerSubscriptionStatus").textContent="Active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.cancel_at_period_end?" · Automatic renewal cancelled; access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
-  $("customerCatalogueInfo").textContent="Your subscription is active. Catalogue creation and management are the next part being connected.";
+  $("customerCatalogueInfo").textContent="Manage your catalogue below. Add products, update details and photos, and share your public link when you are ready.";
  } else if(sub && sub.status==="past_due"){
   $("customerSubscriptionStatus").textContent="Payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore access.");
  } else {
@@ -331,9 +331,10 @@ async function loadCustomerProducts(){
  if(!bid){$("customerProductsList").innerHTML='<p class="muted">Choose a catalogue above to view its products.</p>';return;}
  const {data,error}=await db.from("products").select("*").eq("business_id",bid).order("created_at",{ascending:false});
  if(error){$("customerProductsList").textContent=error.message;return;}
- $("customerProductsList").innerHTML=(data||[]).map(p=>'<div class="panel"><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button></div></div>').join("")||'<p class="muted">No products added to this catalogue yet.</p>';
+ $("customerProductsList").innerHTML=(data||[]).map(p=>'<div class="panel"><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button><button class="btn danger" data-customer-delete-product="'+esc(p.id)+'" type="button">Delete</button></div></div>').join("")||'<p class="muted">No products added to this catalogue yet.</p>';
  document.querySelectorAll("[data-customer-edit-product]").forEach(btn=>btn.onclick=()=>editProduct(data.find(p=>p.id===btn.dataset.customerEditProduct)));
  document.querySelectorAll("[data-customer-active-product]").forEach(btn=>btn.onclick=()=>toggleProduct(btn.dataset.customerActiveProduct,btn.dataset.state==="true"));
+ document.querySelectorAll("[data-customer-delete-product]").forEach(btn=>btn.onclick=()=>deleteCustomerProduct(btn.dataset.customerDeleteProduct,bid));
 }
 $("customerProductBusiness").addEventListener("change",loadCustomerProducts);
 function updateCustomerPaymentTotal(){
@@ -521,13 +522,23 @@ $("editProductForm").addEventListener("submit",async e=>{
   const payload={name:$("editName").value.trim(),product_code:code||null,price:$("editPrice").value.trim()===""?null:Number($("editPrice").value),sizes:$("editSizes").value.trim()||null,category:$("editCategory").value||null,description:$("editDescription").value.trim()||null,availability_status:$("editAvailability").value||null,image_url:imageUrls[0]||null,image_urls:imageUrls,updated_at:new Date().toISOString()};
   const {error}=await db.from("products").update(payload).eq("id",editingProduct.id);
   if(error)throw error;
-  hide("editOverlay");editingProduct=null;await loadProductManager();
-  msg("productMsg","Product updated successfully.");
+  const editedBusinessId=editingProduct.business_id;
+  hide("editOverlay");editingProduct=null;
+  if(!$("customer").classList.contains("hidden")){ $("customerProductBusiness").value=editedBusinessId; await loadCustomerProducts(); }
+  else await loadProductManager();
+  msg("editProductMsg","Product updated successfully.");
  }catch(err){msg("editProductMsg",err.message||"Could not save changes.",true);}
 });
 async function toggleProduct(id,active){
  const {error}=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
- if(error){alert(error.message);return;}await loadProductManager();
+ if(error){alert(error.message);return;}
+ if(!$("customer").classList.contains("hidden"))await loadCustomerProducts();else await loadProductManager();
+}
+async function deleteCustomerProduct(id,businessId){
+ if(!confirm("Delete this product permanently? This cannot be undone."))return;
+ const {error}=await db.from("products").delete().eq("id",id).eq("business_id",businessId);
+ if(error){alert(error.message||"Could not delete this product.");return;}
+ await loadCustomerProducts();
 }
 
 async function loadWorkers(){
