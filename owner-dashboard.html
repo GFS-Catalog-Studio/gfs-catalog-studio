@@ -26,13 +26,13 @@
 <p class="muted" style="margin-top:24px">Signed in as <span id="who"></span> · <button class="btn" id="signout">Sign out</button> · <a href="/" class="link">Open main GFS website</a></p></main></div>
 <script>
 const $=id=>document.getElementById(id),fmt=n=>"₦"+Number(n||0).toLocaleString("en-NG");
-const URL="https://afqouvmzzmvtpnowvlbr.supabase.co",KEY="sb_publishable_QEgvd_gidrKKx9GvVZrlCQ_vG282Mdr";
+const SUPABASE_URL="https://afqouvmzzmvtpnowvlbr.supabase.co",KEY="sb_publishable_QEgvd_gidrKKx9GvVZrlCQ_vG282Mdr";
 let db=null;
 function showAuthError(message){const box=$("authMsg");if(box)box.textContent=message;}
 window.addEventListener("error",e=>showAuthError("Page error: "+(e.message||"Please refresh and try again.")));
 window.addEventListener("unhandledrejection",e=>showAuthError("Connection error: "+(e.reason?.message||"Please refresh and try again.")));
 if(!window.supabase?.createClient){showAuthError("The secure sign-in service did not load. Please check your internet connection, then refresh this page.");}
-else {try{db=window.supabase.createClient(URL,KEY);}catch(e){showAuthError("Could not start the sign-in service: "+e.message);}}
+else {try{db=window.supabase.createClient(SUPABASE_URL,KEY);}catch(e){showAuthError("Could not start the sign-in service: "+e.message);}}
 let current=null,allBusinesses=[],allProducts=[],customers=[];
 function page(name){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="page-"+name));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===name));$("pageTitle").textContent=name.charAt(0).toUpperCase()+name.slice(1);}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
