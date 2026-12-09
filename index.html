@@ -342,7 +342,11 @@ $("customerBusinessForm").addEventListener("submit",async e=>{
   if(!payload.slug)throw new Error("Enter a catalogue link name.");
   const {error}=await db.from("businesses").insert(payload);if(error)throw error;
   e.target.reset();msg("customerBusinessMsg","Catalogue created. It is private until you publish it.");await loadCustomerDashboard();
- }catch(err){msg("customerBusinessMsg",err.message||"Could not create catalogue.",true);}
+ }catch(err){
+  const detail=String(err?.message||"");
+  const subscriptionBlocked=err?.code==="42501"||/row-level security|row level security|permission denied/i.test(detail);
+  msg("customerBusinessMsg",subscriptionBlocked?"No active subscription found. Please subscribe to continue.":(detail||"Could not create catalogue. Please try again."),true);
+ }
 });
 $("customerProductForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("customerProductMsg","Uploading product photos…");
