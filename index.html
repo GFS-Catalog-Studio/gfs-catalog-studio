@@ -59,6 +59,28 @@ body.site-dark:not(.public-catalogue){--ink:#f8fafc;--muted:#b8c0cc;--line:#3034
 /* Customer dashboard heading strip stays white with bold black text in both themes. */
 #customer .customer-dashboard-header{background:#ffffff!important;color:#111111!important;padding:12px 14px;border-radius:10px}
 #customer .customer-dashboard-header .customer-dashboard-heading,#customer .customer-dashboard-header .customer-dashboard-description{color:#000000!important;font-weight:900!important;text-shadow:none!important}
+
+/* GFS high-contrast accessibility pass: no faded text in any customer-facing screen. */
+body:not(.public-catalogue),body.site-dark:not(.public-catalogue){color:#fff;background:#080808}
+body:not(.public-catalogue) :where(p,span,small,strong,b,label,h1,h2,h3,h4,h5,h6,li,td,th,legend,summary,div),body.site-dark:not(.public-catalogue) :where(p,span,small,strong,b,label,h1,h2,h3,h4,h5,h6,li,td,th,legend,summary,div){text-shadow:none}
+body:not(.public-catalogue) .muted,body:not(.public-catalogue) .tiny,body:not(.public-catalogue) .sub,body:not(.public-catalogue) footer,body.site-dark:not(.public-catalogue) .muted,body.site-dark:not(.public-catalogue) .tiny,body.site-dark:not(.public-catalogue) .sub{color:#fff!important;opacity:1!important}
+body:not(.public-catalogue) :where(.panel,.card,.customer-welcome,.notice,.edit-box,.customer-welcome-grid>div){color:#fff!important}
+body:not(.public-catalogue) :where(input,textarea,select){color:#fff!important;background:#171717!important;border-color:#777!important;opacity:1!important}
+body:not(.public-catalogue) input::placeholder,body:not(.public-catalogue) textarea::placeholder{color:#e5e5e5!important;opacity:1!important}
+body:not(.public-catalogue) :where(button,a,.btn,.tab){opacity:1!important}
+body.public-catalogue[data-catalogue-theme="black"]{background:#080808!important;color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(h1,h2,h3,p,span,strong,b,small,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty,#productDetail){color:#fff!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-grid .card,body.public-catalogue[data-catalogue-theme="black"] .product-grid .card-body{background:#111!important;color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-grid .product-name,body.public-catalogue[data-catalogue-theme="black"] .product-grid .code{color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-grid .price{color:#fff!important}
+body.public-catalogue[data-catalogue-theme="white"]{background:#fff!important;color:#000!important}
+body.public-catalogue[data-catalogue-theme="white"] :where(h1,h2,h3,p,span,strong,b,small,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty,#productDetail){color:#000!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-grid .card,body.public-catalogue[data-catalogue-theme="white"] .product-grid .card-body{background:#fff!important;color:#000!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-grid .product-name,body.public-catalogue[data-catalogue-theme="white"] .product-grid .code,body.public-catalogue[data-catalogue-theme="white"] .product-grid .price{color:#000!important}
+body.public-catalogue .product-actions a,body.public-catalogue .order{opacity:1!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-actions .view-action{background:#111!important;color:#fff!important;border-color:#fff!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-action{background:#fff!important;color:#000!important;border-color:#000!important}
+
 </style>
 </head>
 <body>
