@@ -66,3 +66,7 @@ The live database currently contains six catalogue rows distributed across two c
 5. Test grandfathering, concurrent slot creation, duplicate webhooks, failed/incorrect payments, expiry, renewal, refunds, and public catalogue visibility.
 6. Review RLS and Supabase security/performance findings.
 7. Prepare a draft pull request for review. Do not merge or deploy to production until the tests pass and the owner explicitly approves rollout.
+
+## Additional production security review finding
+
+A read-only Supabase security review reports existing warnings for publicly executable or authenticated-callable `SECURITY DEFINER` functions, including the owner manual-payment and owner-subscription-overview RPCs. This is separate from the five-catalogue feature, but it matters because the new entitlement RPCs must not repeat this exposure. Before rollout, restrict privileged RPC execution to the intended trusted role/path and move internal helpers out of the exposed `public` schema where appropriate. The current production functions were not modified as part of this review.
