@@ -568,7 +568,8 @@ async function loadCustomerProducts(){
  document.querySelectorAll("[data-customer-delete-product]").forEach(btn=>btn.onclick=()=>deleteCustomerProduct(btn.dataset.customerDeleteProduct,bid));
 }
 $("customerProductBusiness").addEventListener("change",loadCustomerProducts);
-$("customerBuyExtraCatalogues").addEventListener("click",async()=>{
+document.addEventListener("click",async(event)=>{
+ if(event.target?.id!=="customerBuyExtraCatalogues")return;
  const quantity=Number($("customerExtraCatalogueQuantity").value||1);
  if(!Number.isInteger(quantity)||quantity<1||quantity>3||customerExtraCatalogueSlots+quantity>3){msg("customerExtraCatalogueMsg","You can purchase up to three extra catalogue slots in total.",true);return;}
  msg("customerExtraCatalogueMsg","Preparing secure Paystack checkout…");
