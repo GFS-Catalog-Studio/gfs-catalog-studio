@@ -22,6 +22,20 @@ input::placeholder{color:#eee!important;opacity:1!important}
 .notice,.empty{background:#171717!important;color:#fff!important;border-color:#777!important}
 a,.link{color:#fff!important;text-decoration:underline}
 
+
+/* Owner workspace: pure black and white, with green actions only. */
+body{background:#000!important;color:#fff!important}
+body :where(.side,.main,.card,.panel,.auth,.notice,.empty){background:#000!important;color:#fff!important;border-color:#fff!important}
+body :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#fff!important;opacity:1!important}
+body input,body textarea,body select{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body input::placeholder,body textarea::placeholder{color:#fff!important;opacity:1!important}
+body .nav button{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body .nav button.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body .btn{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body .btn.green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body a,body .link{color:#fff!important}
+body .green,body button.green{background:#128c4a!important;color:#fff!important}
+
 </style></head><body>
 <div id="auth" class="auth"><h1>GFS Owner sign in</h1><p class="muted">Sign in with your existing GFS owner account.</p><form id="login"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button class="btn green" type="submit">Sign in</button><p id="authMsg" class="muted"></p></form><p><a href="/" class="link">Back to GFS Catalog Studio</a></p></div>
 <div id="app" class="app hidden"><aside class="side"><div class="brand">GFS CATALOG STUDIO</div><small>Owner workspace</small><nav class="nav">
