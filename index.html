@@ -357,11 +357,21 @@ function setupCustomerDashboardLayout(){
  root.openCustomerTab=showCustomerTab;
  // Use delegated click handling so the Overview call-to-action always opens My Products,
  // even though that button is inserted later when the subscription dashboard loads.
- root.addEventListener("click",event=>{
+ root.addEventListener("click",async event=>{
   const createLink=event.target.closest("#createCatalogueStart");
   if(!createLink||!root.contains(createLink))return;
   event.preventDefault();
-  showCustomerTab("products");
+  const firstBusiness=businesses[0];
+  if(firstBusiness){
+   $("customerProductBusiness").value=firstBusiness.id;
+   await loadCustomerProducts();
+   showCustomerTab("products");
+   $("customerProductForm").scrollIntoView({behavior:"smooth",block:"start"});
+   $("customerProductName").focus({preventScroll:true});
+  }else{
+   showCustomerTab("products");
+   $("customerBusinessForm").scrollIntoView({behavior:"smooth",block:"start"});
+  }
  });
  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
  customerDashboardLayoutReady=true;
@@ -396,7 +406,7 @@ async function loadCustomerDashboard(){
   const hasCatalogue=businesses.length>0;
   const startBtn=$("createCatalogueStart");
   if(startBtn){
-   startBtn.textContent=hasCatalogue?"Manage My Products":"Create Your Catalogue";
+   startBtn.textContent=hasCatalogue?"Continue Building My Catalogue":"Create Your Catalogue";
    startBtn.onclick=null;
   }
   if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
@@ -441,8 +451,16 @@ async function loadCustomerDashboard(){
   if(setupOrderError)throw setupOrderError;
   $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
   $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
-  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("")||'<p class="muted">No catalogue yet. Create your first one from My Products.</p>';
+  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><p class="tiny muted">Your catalogue is saved. Continue adding products or updating its details whenever you are ready.</p><div class="row"><button class="btn green" type="button" data-customer-continue="'+esc(b.id)+'">Continue Building</button><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("")||'<p class="muted">No catalogue yet. Create your first one from My Products.</p>';
   document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){console.error("GFS customer catalogue theme update error:",error);alert("We couldn’t update your catalogue colour. Please try again.");return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
+  document.querySelectorAll("[data-customer-continue]").forEach(btn=>btn.onclick=async()=>{
+   const businessId=btn.dataset.customerContinue;
+   $("customerProductBusiness").value=businessId;
+   await loadCustomerProducts();
+   showCustomerTab("products");
+   $("customerProductForm").scrollIntoView({behavior:"smooth",block:"start"});
+   $("customerProductName").focus({preventScroll:true});
+  });
   document.querySelectorAll("[data-customer-edit-business]").forEach(btn=>btn.onclick=()=>editCustomerBusiness(businesses.find(b=>b.id===btn.dataset.customerEditBusiness)));
   document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
   document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
