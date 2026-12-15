@@ -2,19 +2,24 @@
 
 - Separate Supabase project: `gfs-catalog-studio-test` (`xyjwghdzbslukmmipzfg`).
 - Project status: `ACTIVE_HEALTHY`.
-- The project was created after Supabase returned a $0 project cost quote. No paid development branch was created.
+- Supabase returned a $0 project cost quote. No paid development branch was created.
 - The live project `afqouvmzzmvtpnowvlbr` was not modified.
-- The test database began empty. No production customer rows, payment records, secrets, or authentication users were copied.
+- No production customer rows, payment records, secrets, or authentication users were copied.
 
-## First isolated database test
+## Test database setup completed
 
-Applied `docs/free-test-foundation.sql` to the test project only. This focused harness creates test-only `businesses` and `products` tables and database triggers for:
-- Five included catalogue slots per test owner.
-- A maximum of 1,000 product rows per catalogue.
-- A maximum of three product image URLs per product.
-- A global sequential GFS product code for test products.
+Applied isolated test-only migrations:
+- `five_catalogue_test_foundation`
+- `test_app_schema_and_customer_access`
+- `test_catalogue_storage_bucket`
 
-Automated SQL assertions passed:
+The test project now has a focused customer-app schema for profiles, subscriptions, businesses, products, setup orders, payment records, catalogue jobs and payment authorization records; a private subscription-access helper; customer registration profile trigger; basic customer/public RLS policies; and a public image bucket for the test app.
+
+This is a purpose-built test schema, not a full production clone. Billing Edge Functions and the complete owner/worker RPC surface have not been recreated.
+
+## Automated database limit checks — PASS
+
+Disposable synthetic data in the test project verified:
 - Five catalogues accepted for one test owner.
 - Sixth catalogue rejected.
 - 1,000 products accepted in one catalogue.
@@ -23,18 +28,27 @@ Automated SQL assertions passed:
 - Fourth product photo rejected.
 - 1,000 unique product codes generated.
 
-The test database currently contains only disposable synthetic test data: five catalogues and 1,000 products.
+The test database currently contains five synthetic catalogues and 1,000 synthetic products. These are test records only.
+
+## Feature branch preview configuration
+
+The `feature/five-catalogue-system` branch's `index.html` now points to the isolated test Supabase project and its publishable key. The main branch and live site configuration were not changed.
+
+The anticipated Cloudflare Pages branch preview URL was checked and returned 404. This indicates that a preview deployment is not currently available at that address; Cloudflare Pages project settings/branch preview status must be checked before a browser test can start. Cloudflare account connection is being set up for that check.
 
 ## Not yet tested / release blockers
 
-This is not yet a full app test environment. The live app still hardcodes the production Supabase URL and publishable key. The new test project does not yet contain the full production schema, auth profile flow, storage bucket, RLS policies, subscription/payment tables, or Edge Functions. Therefore no login/dashboard/browser/payment workflow has been run against the test project.
+- No test customer has signed in through a deployed feature preview yet.
+- Customer dashboard/browser flows, uploads, public catalogue pages, and editing are not yet browser-verified.
+- The test project has no Paystack Edge Functions or test billing RPCs. Do not use real payments.
+- Extra-catalogue entitlement checkout, webhook activation, renewal, refund, and expiry flows remain unimplemented.
+- The focused test schema's simplified five-slot trigger does not yet implement grandfathered existing catalogues or paid extra slots. It is for isolated limit testing only.
 
 Next work:
-1. Recreate the required non-secret schema and storage setup in the test project.
-2. Create a disposable test customer and active test subscription (no Paystack call).
-3. Configure a separate preview build to use only the test project.
-4. Browser-test the customer dashboard and catalogue editing.
-5. Implement and test extra-catalogue entitlements/payment lifecycle separately; do not use real payments.
-6. Keep production untouched until all checks pass and the owner approves release.
+1. Verify Cloudflare Pages branch-preview settings and make the feature branch preview available.
+2. Create a disposable test customer and set a synthetic active subscription in the test project.
+3. Browser-test catalogue creation, five slots, product edits, three-image uploads, public catalogue display and WhatsApp links.
+4. Complete the separate paid extra-catalogue entitlement/payment lifecycle, then test it with mocked payment responses only.
+5. Keep production untouched until all checks pass and the owner approves release.
 
-Do not merge or deploy this harness to production.
+Do not merge or deploy this test configuration to production.
