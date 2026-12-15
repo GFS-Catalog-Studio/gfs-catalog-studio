@@ -366,7 +366,7 @@ function setupCustomerDashboardLayout(){
   panes.catalogue.appendChild(extraPanel);
  }
  if(createPanel&&!cataloguesPanel)panes.catalogue.appendChild(createPanel);
- if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2+customerExtraCatalogueSlots);};panes.catalogue.appendChild(productsPanel);}
+ if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2+customerExtraCatalogueSlots);$("customerExtraCataloguePanel")?.classList.remove("hidden");};panes.catalogue.appendChild(productsPanel);}
  Object.values(panes).forEach(pane=>root.appendChild(pane));
  const showCustomerTab=(selected)=>{
   const targetButton=root.querySelector('[data-customer-tab="'+selected+'"]');
@@ -501,7 +501,7 @@ async function loadCustomerDashboard(){
 async function openCustomerCatalogue(id){
  const b=businesses.find(x=>x.id===id);if(!b)return;
  const panel=$("customerCatalogueWorkspace"),list=$("customerBusinessList")?.closest(".panel"),create=$("customerBusinessForm")?.closest(".panel");
- if(list)list.classList.add("hidden");if(create)create.classList.add("hidden");panel.classList.remove("hidden");
+ if(list)list.classList.add("hidden");if(create)create.classList.add("hidden");$("customerExtraCataloguePanel")?.classList.add("hidden");panel.classList.remove("hidden");
  $("customerProductBusiness").innerHTML='<option value="'+esc(b.id)+'">'+esc(b.catalogue_name||b.name)+'</option>';$("customerProductBusiness").value=b.id;
  let head=$("customerCatalogueWorkspaceHeader");if(!head){head=document.createElement("div");head.id="customerCatalogueWorkspaceHeader";panel.insertBefore(head,panel.firstChild.nextSibling);}
  head.innerHTML='<div class="panel"><div class="row between"><div><h2>'+esc(b.catalogue_name||b.name)+'</h2><p class="tiny muted">Business: '+esc(b.name)+'</p></div><span class="status">'+(b.is_published?"PUBLISHED":"UNPUBLISHED")+'</span></div><div class="row"><button class="btn plain" id="workspaceEditCatalogue" type="button">Edit catalogue details</button><button class="btn plain" id="workspacePreviewCatalogue" type="button">Preview</button><button class="btn plain" id="workspaceCopyCatalogue" type="button">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" id="workspacePublishCatalogue" type="button">'+(b.is_published?"Unpublish":"Publish")+'</button><button class="btn danger" id="workspaceDeleteCatalogue" type="button">Delete catalogue</button></div></div>';
