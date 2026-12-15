@@ -158,3 +158,10 @@ The owner selected option 1 for the product-cap definition:
 The development-only SQL draft, extra-catalogue billing design, and phone-friendly manual test checklist have been updated to use this confirmed definition. No production SQL, payment flow, or deployment was changed. The draft still requires review for legacy image data, concurrency, privileges, and isolated testing before any rollout.
 
 The free development path remains in use. No paid Supabase branch will be created. Continue with GitHub feature-branch review and safe static validation; production remains untouched.
+
+
+## 15 December 2026 — customer product-capacity interface
+
+The customer dashboard product manager now displays the selected catalogue's product count against the 1,000-product allowance. Before uploading new photos, the customer product form performs an exact count query and blocks the add action when the catalogue already contains 1,000 product records. The message explains that a product must be deleted before another can be added. The existing edit flow still allows customers to edit an existing product and replace its photos, with a maximum of three selected replacement photos.
+
+This is a frontend convenience check only. It is not concurrency-safe and can be bypassed; the database trigger in the development SQL draft remains required to enforce the limit for every insert path. No live database or deployment was changed. The frontend change has not yet been browser-tested with an authenticated customer.
