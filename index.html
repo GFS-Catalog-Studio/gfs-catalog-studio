@@ -427,10 +427,10 @@ async function loadCustomerDashboard(){
   nav.classList.add("hidden");Object.values(panes).forEach(pane=>pane.classList.add("hidden"));paywall?.classList.remove("hidden");subscriptionPanel?.classList.add("hidden");
   $("customerWelcomeAction")?.remove();
   // Keep Billing accessible even when a subscription is due or expired, so customers can renew themselves.
-  if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
-  if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
-  if(renewalMsg&&renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
-  if(cancelBtn&&cancelBtn.parentElement!==billingCard)billingCard.appendChild(cancelBtn);
+  if(paymentForm&&paywallPayment&&paymentForm.parentElement!==paywallPayment)paywallPayment.appendChild(paymentForm);
+  if(paymentMsg&&paymentMsg.parentElement!==paywallPayment)paywallPayment.appendChild(paymentMsg);
+  if(renewalMsg&&renewalMsg.parentElement!==paywallPayment)paywallPayment.appendChild(renewalMsg);
+  if(cancelBtn&&cancelBtn.parentElement!==paywallPayment)paywallPayment.appendChild(cancelBtn);
   [setupOrdersPanel,createPanel,productsPanel,cataloguesPanel].forEach(panel=>{if(panel)panel.classList.add("hidden");});
   businesses=[];
  }
