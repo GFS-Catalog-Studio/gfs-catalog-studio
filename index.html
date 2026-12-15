@@ -314,6 +314,16 @@ function setupCustomerDashboardLayout(){
  const root=$("customer");
  if(!root)return;
  const header=root.querySelector(".row.between");
+ // Keep the account status visible while customers move between dashboard sections.
+ if(header){
+  header.style.position="sticky";
+  header.style.top="0";
+  header.style.zIndex="40";
+  header.style.padding="12px 0";
+  header.style.background="var(--page,#fff)";
+  header.style.borderBottom="1px solid var(--line,#e5e7eb)";
+  header.style.backdropFilter="blur(12px)";
+ }
  const nav=document.createElement("div");
  nav.className="tabs hidden";
  nav.id="customerNavigation";
