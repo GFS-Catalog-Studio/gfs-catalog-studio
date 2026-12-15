@@ -49,10 +49,12 @@ The entitlement table must not be writable by anon/authenticated clients. Only t
 - businesses.owner_id is the customer owner and each business row represents one catalogue.
 - The customer dashboard is only a convenience layer. The database must enforce the final allowed slot count.
 
-## Product constraints
+## Product constraints — owner confirmed 15 Dec 2026
 
-- Up to 1,000 product records per catalogue.
-- Up to three entries in products.image_urls per product; logo and cover assets are outside that count.
+- Up to **1,000 product records per catalogue**.
+- Up to **three product photos per product** (up to 3,000 product photos per catalogue).
+- Logo and cover assets are outside the product-photo count.
+- Enforce both limits in the database, not only in the dashboard.
 - Product codes are already globally assigned by public.gfs_product_code_seq through public.gfs_assign_product_code(). Preserve this existing sequence and trigger; never reset or reuse a code after deletion.
 - The database, not only the dashboard, enforces the 1,000-product maximum and three-photo limit.
 
