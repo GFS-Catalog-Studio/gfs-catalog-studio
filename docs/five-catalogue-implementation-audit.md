@@ -46,7 +46,7 @@ The live database currently contains six catalogue rows distributed across two c
 - Update the private main-subscription access helper and the public catalogue visibility query so an extra catalogue remains public only when its matching entitlement and main subscription are valid.
 - Review all relevant RLS policies for both customer writes and public reads.
 - The current draft SQL creates `gfs_assign_product_code()` as a `SECURITY DEFINER` function in the exposed `public` schema. Before use, move privileged helper functions into a non-exposed schema, restrict execution grants, and confirm the trigger's required privileges. Do not add a publicly callable security-definer endpoint accidentally.
-- The current draft counter is per catalogue, which matches per-catalogue codes. Verify existing product codes and counter seeds before applying it; never rewrite existing codes or reuse a deleted code.
+- Product codes are global, not per-catalogue: preserve the existing `public.gfs_product_code_seq` and `gfs_products_assign_code` trigger. Never rewrite existing codes, reset the sequence, or reuse a deleted code.
 - The live `apply_gfs_paystack_payment` RPC has an older two-argument overload that only accepts a single ₦2,000 payment, alongside a newer four-argument overload that supports the current 1–12-month subscription and setup fee. Future extra-catalogue processing must use a separate RPC path and must not weaken or accidentally call the old overload.
 
 ## Verified implementation blockers
@@ -107,7 +107,7 @@ The latest development-branch `index.html` was checked again after the dashboard
 
 A phone-friendly manual QA checklist has been added at `docs/five-catalogue-manual-test-checklist.md`. It separates checks that can be performed in a test account from database/payment release blockers.
 
-The next free-path work remains frontend review and refinement on this feature branch. Do not merge or deploy this branch as a finished five-catalogue/payment release. The exact product-cap definition must be confirmed before enforcement is implemented; the five-slot guard also still needs trusted database-side enforcement.
+The next free-path work remains frontend review and refinement on this feature branch. Do not merge or deploy this branch as a finished five-catalogue/payment release. The product-cap definition has since been confirmed by the owner: 1,000 product records per catalogue, with up to three photos per product. The five-slot guard still needs trusted database-side enforcement.
 
 
 ## 15 December 2026 — read-only production schema and security verification
@@ -141,5 +141,20 @@ A read-only inspection of the connected Supabase production project was complete
 2. Extra-slot entitlements must remain inaccessible to direct client writes. Only a trusted, verified payment path may activate them.
 3. The existing public catalogue visibility policies must be extended carefully so paid extra catalogues are visible only while both the main subscription and the corresponding extra-slot entitlement are valid.
 4. The five-slot limit needs a concurrency-safe server-side check on catalogue creation. The dashboard's JavaScript check is not a security boundary.
-5. The product cap must be enforced in the database, but its exact meaning must be confirmed before applying a migration: **1,000 product records per catalogue**, or **1,000 total product photos per catalogue**. These are different limits. The existing three-photo-per-product upload rule is separate.
+5. The owner confirmed on 15 December 2026: **1,000 product records per catalogue**, with up to **three photos per product** (up to 3,000 product photos per catalogue). Logo and cover assets are excluded. The development SQL draft reflects this rule but remains unapplied.
 6. Do not run any DDL or change production security settings during this development pass. Use a separate test database/branch or a fully reviewed migration process before rollout.
+
+
+## 15 December 2026 — owner confirmation of product capacity
+
+The owner selected option 1 for the product-cap definition:
+
+- Each catalogue may contain up to 1,000 product records.
+- Each product may contain up to three product photos.
+- Maximum product-photo capacity is therefore 3,000 photos per catalogue and 15,000 photos across the five included catalogues, assuming all slots are used to capacity.
+- Logo and cover images are not counted as product photos.
+- This is a confirmed product requirement, not a claim that the limits are already enforced in the live database.
+
+The development-only SQL draft, extra-catalogue billing design, and phone-friendly manual test checklist have been updated to use this confirmed definition. No production SQL, payment flow, or deployment was changed. The draft still requires review for legacy image data, concurrency, privileges, and isolated testing before any rollout.
+
+The free development path remains in use. No paid Supabase branch will be created. Continue with GitHub feature-branch review and safe static validation; production remains untouched.
