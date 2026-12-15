@@ -76,6 +76,7 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <label>Phone / WhatsApp number *</label><input id="registerPhone" type="tel" required placeholder="e.g. 08012345678">
 <div class="row" style="margin-top:15px"><button class="btn green" type="submit">Create account</button><button class="btn plain" id="backToLogin" type="button">Back to sign in</button></div>
 </form><p id="registerMsg" class="msg"></p>
+<p class="tiny muted">Already created an account but still need the confirmation email?</p><button id="resendConfirmationBtn" class="btn plain" type="button">Resend confirmation email</button><p id="resendConfirmationMsg" class="msg"></p>
 </section>
 <section id="customer" class="hidden">
 <div class="row between"><div><h1>Customer dashboard</h1><p class="muted">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span id="customerAccountStatus" class="status">CUSTOMER</span></div>
@@ -307,11 +308,19 @@ $("registerForm").addEventListener("submit",async e=>{
  const {data,error}=await db.auth.signUp({
   email:$("registerEmail").value.trim(),
   password:$("registerPassword").value,
-  options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"}}
+  options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"},emailRedirectTo:location.origin+location.pathname}
  });
  if(error){console.error("GFS registration error:",error);msg("registerMsg","We couldn’t create your account just now. Please check your details and try again.",true);return;}
  if(data.session){location.href=location.pathname;return;}
  msg("registerMsg","Account created. Check your email for the confirmation link, then return here and sign in.");
+});
+$("resendConfirmationBtn").addEventListener("click",async()=>{
+ const email=$("registerEmail").value.trim();
+ if(!email){msg("resendConfirmationMsg","Enter the same email address you used to register.",true);$("registerEmail").focus();return;}
+ msg("resendConfirmationMsg","Sending a fresh confirmation email…");
+ const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(error){console.error("GFS confirmation resend error:",error);msg("resendConfirmationMsg","We couldn’t resend the email yet. Please wait a little and try again.",true);return;}
+ msg("resendConfirmationMsg","If this account is awaiting confirmation, a fresh confirmation email has been sent. Check your inbox and spam folder.");
 });
 let customerDashboardLayoutReady=false;
 function setupCustomerDashboardLayout(){
