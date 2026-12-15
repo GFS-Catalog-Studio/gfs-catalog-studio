@@ -166,6 +166,19 @@ body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-actio
 body.public-catalogue .product-actions .order-action,body.public-catalogue .order{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
 body.public-catalogue :where(button,a){opacity:1!important}
 
+
+/* Final dark palette adjustment: true black surfaces and fine white outlines. */
+body.site-dark:not(.public-catalogue){--bg:#000!important;--soft:#000!important;--line:#fff!important;background:#000!important;color:#fff!important}
+body.site-dark:not(.public-catalogue) :where(.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.auth-box){background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.site-dark:not(.public-catalogue) :where(input,textarea,select){background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.site-dark:not(.public-catalogue) .tabs .tab{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.site-dark:not(.public-catalogue) .tabs .tab.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-dark:not(.public-catalogue) .plain{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.public-catalogue[data-catalogue-theme="black"]{background:#000!important;color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body){background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-actions .view-action{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-action,body.public-catalogue[data-catalogue-theme="black"] .order{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+
 </style>
 </head>
 <body>
