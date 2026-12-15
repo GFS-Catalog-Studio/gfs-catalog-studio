@@ -89,6 +89,20 @@ body.site-white a,body.site-white .link{color:#166534!important}
 body :where(button,a,input,textarea,select){opacity:1!important}
 body :where(button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:3px solid #4ade80!important;outline-offset:2px}
 
+
+/* Final owner dashboard dark palette: pure black, white hairline borders. */
+html,body{background:#000!important;color:#fff!important}
+body .side{background:#000!important;color:#fff!important;border-right:1px solid #fff!important}
+body .main{background:#000!important;color:#fff!important}
+body .main .card,body .main .panel,body .auth{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body .nav button{background:#000!important;color:#fff!important;border:1px solid transparent!important}
+body .nav button.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body .nav button:hover:not(.active){background:#000!important;color:#fff!important;border-color:#fff!important}
+body .table td,body .table th{color:#fff!important;border-color:#fff!important}
+body .btn{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body input,body textarea,body select{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body .notice,body .empty{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+
 </style></head><body>
 <div id="auth" class="auth"><h1>GFS Owner sign in</h1><p class="muted">Sign in with your existing GFS owner account.</p><form id="login"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button class="btn green" type="submit">Sign in</button><p id="authMsg" class="muted"></p></form><p><a href="/" class="link">Back to GFS Catalog Studio</a></p></div>
 <div id="app" class="app hidden"><aside class="side"><div class="brand">GFS CATALOG STUDIO</div><small>Owner workspace</small><nav class="nav">
