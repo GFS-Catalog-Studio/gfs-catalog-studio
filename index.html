@@ -81,6 +81,43 @@ body.public-catalogue .product-actions a,body.public-catalogue .order{opacity:1!
 body.public-catalogue[data-catalogue-theme="black"] .product-actions .view-action{background:#111!important;color:#fff!important;border-color:#fff!important}
 body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-action{background:#fff!important;color:#000!important;border-color:#000!important}
 
+
+/* GFS unified two-colour system: pure black or pure white, with green actions. */
+body.site-dark:not(.public-catalogue){--gfs-bg:#000;--gfs-surface:#000;--gfs-text:#fff;background:#000!important;color:#fff!important}
+body.site-white:not(.public-catalogue){--gfs-bg:#fff;--gfs-surface:#fff;--gfs-text:#000;background:#fff!important;color:#000!important}
+body.site-dark:not(.public-catalogue) :where(header,.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.tabs,.tab,.status,.secondary-link,.plain,.customer-setup-note,input,textarea,select){background:#000!important;color:#fff!important;border-color:#fff!important}
+body.site-white:not(.public-catalogue) :where(header,.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.tabs,.tab,.status,.secondary-link,.plain,.customer-setup-note,input,textarea,select){background:#fff!important;color:#000!important;border-color:#000!important}
+body.site-dark:not(.public-catalogue) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,li,td,th,legend,summary,.muted,.tiny,.sub,footer,.code,.customer-welcome-grid span,.customer-setup-note p){color:#fff!important;opacity:1!important}
+body.site-white:not(.public-catalogue) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,li,td,th,legend,summary,.muted,.tiny,.sub,footer,.code,.customer-welcome-grid span,.customer-setup-note p){color:#000!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) input::placeholder,body.site-dark:not(.public-catalogue) textarea::placeholder{color:#fff!important;opacity:1!important}
+body.site-white:not(.public-catalogue) input::placeholder,body.site-white:not(.public-catalogue) textarea::placeholder{color:#000!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) a:not(.green):not(.order){color:#fff!important}
+body.site-white:not(.public-catalogue) a:not(.green):not(.order){color:#000!important}
+body.site-dark:not(.public-catalogue) .green,body.site-dark:not(.public-catalogue) .btn.green,body.site-dark:not(.public-catalogue) .order,body.site-white:not(.public-catalogue) .green,body.site-white:not(.public-catalogue) .btn.green,body.site-white:not(.public-catalogue) .order{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-dark:not(.public-catalogue) #siteThemeToggle{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.site-white:not(.public-catalogue) #siteThemeToggle{background:#fff!important;color:#000!important;border:2px solid #000!important}
+body.site-dark:not(.public-catalogue) .product-img,body.site-white:not(.public-catalogue) .product-img{background:transparent!important}
+body.site-dark:not(.public-catalogue) .edit-overlay{background:rgba(0,0,0,.88)!important}
+body.site-white:not(.public-catalogue) .edit-overlay{background:rgba(255,255,255,.88)!important}
+body.site-dark:not(.public-catalogue) .edit-box{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.site-white:not(.public-catalogue) .edit-box{background:#fff!important;color:#000!important;border:2px solid #000!important}
+body.site-dark:not(.public-catalogue) .customer-dashboard-header{background:#000!important;color:#fff!important;border:1px solid #fff}
+body.site-dark:not(.public-catalogue) .customer-dashboard-header :where(h1,h2,h3,p,span){color:#fff!important}
+body.site-white:not(.public-catalogue) .customer-dashboard-header{background:#fff!important;color:#000!important;border:1px solid #000}
+body.site-white:not(.public-catalogue) .customer-dashboard-header :where(h1,h2,h3,p,span){color:#000!important}
+body.public-catalogue[data-catalogue-theme="black"]{background:#000!important;color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body){background:#000!important;color:#fff!important;border-color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(h1,h2,h3,p,span,small,strong,b,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty){color:#fff!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-img{background:transparent!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-actions .view-action{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.public-catalogue[data-catalogue-theme="white"]{background:#fff!important;color:#000!important}
+body.public-catalogue[data-catalogue-theme="white"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body){background:#fff!important;color:#000!important;border-color:#000!important}
+body.public-catalogue[data-catalogue-theme="white"] :where(h1,h2,h3,p,span,small,strong,b,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty){color:#000!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-img{background:transparent!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-action{background:#fff!important;color:#000!important;border:1px solid #000!important}
+body.public-catalogue .product-actions .order-action{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.public-catalogue .product-grid .price{color:inherit!important}
+
 </style>
 </head>
 <body>
@@ -275,7 +312,7 @@ try{setSiteTheme(localStorage.getItem("gfs-site-theme")||"black");}catch(_){setS
 document.addEventListener("DOMContentLoaded",()=>{const button=$("siteThemeToggle");if(button)button.addEventListener("click",()=>setSiteTheme(document.body.classList.contains("site-dark")?"white":"black"));});
 let db=null,currentUser=null,profile=null,businesses=[],customerExtraCatalogueSlots=0,workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
-function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
+function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#dc2626":"#128c4a";}
 function customerError(id,context,err,fallback){
  console.error("GFS customer issue ("+context+"):",err);
  msg(id,fallback||"Something went wrong. Please try again. If the problem continues, contact GFS support.",true);
