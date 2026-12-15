@@ -14,6 +14,7 @@ header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0
 .brand{font-weight:900;font-size:21px;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px}
 .wrap{max-width:1150px;margin:auto;padding:0 0 24px}
 h1{font-size:29px;line-height:1.15;margin:10px 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+#customer .customer-dashboard-heading{font-weight:900;color:var(--ink);letter-spacing:.1px}#customer .customer-dashboard-description{font-size:15px;font-weight:800;line-height:1.45;color:var(--ink);margin:0 0 8px}
 .muted{color:var(--muted)}.tiny{font-size:12px}.panel{border:1px solid var(--line);border-radius:14px;padding:17px;margin:16px 0;background:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 label{display:block;font-weight:700;margin:11px 0 5px}
@@ -86,7 +87,7 @@ body.site-dark:not(.public-catalogue){--ink:#f8fafc;--muted:#b8c0cc;--line:#3034
 <p class="tiny muted">Already created an account but still need the confirmation email?</p><button id="resendConfirmationBtn" class="btn plain" type="button">Resend confirmation email</button><p id="resendConfirmationMsg" class="msg"></p>
 </section>
 <section id="customer" class="hidden">
-<div class="row between"><div><h1>Customer dashboard</h1><p class="muted">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span id="customerAccountStatus" class="status">CUSTOMER</span></div>
+<div class="row between"><div><h1 class="customer-dashboard-heading">Customer dashboard</h1><p class="muted customer-dashboard-description">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span id="customerAccountStatus" class="status">CUSTOMER</span></div>
 <div class="panel"><h2>Your subscription</h2><p id="customerSubscriptionStatus" class="muted">Checking your subscription…</p><p id="customerCatalogueInfo" class="tiny muted">Your catalogue tools will appear here after your subscription is active.</p>
 <button id="cancelRenewalBtn" class="btn plain hidden" type="button">Cancel automatic renewal</button><p id="customerRenewalMsg" class="msg"></p>
 <form id="customerPaymentForm">
