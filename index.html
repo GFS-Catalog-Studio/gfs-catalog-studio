@@ -112,7 +112,7 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <label>Cover photo (optional)</label><input id="customerBusinessCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
 <button class="btn green" type="submit">Create my catalogue</button>
 </form><p id="customerBusinessMsg" class="msg"></p></div>
-<div class="panel"><h2>Add products or menu items</h2><form id="customerProductForm">
+<div class="panel"><h2>Add and manage products or menu items</h2><p class="muted tiny">Use this section to add products, edit names and prices, replace photos, hide items, or delete products. Saved changes update your public catalogue.</p><form id="customerProductForm">
 <label>Choose your catalogue *</label><select id="customerProductBusiness" required><option value="">Choose a catalogue</option></select>
 <label>Product / menu item name *</label><input id="customerProductName" required>
 <label>Price (optional)</label><input id="customerProductPrice" type="number" min="0" step="0.01">
@@ -413,13 +413,13 @@ async function loadCustomerDashboard(){
    $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
   }
   if(headerStatus){headerStatus.textContent=accountLabel;headerStatus.style.background=accountBg;headerStatus.style.color=accountColor;headerStatus.style.border="1px solid "+accountBorder;headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
-  nav.classList.add("hidden");Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
+  nav.classList.remove("hidden");Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
   $("customerWelcomeAction")?.remove();
-  const subscriptionBox=$("customerSubscriptionStatus").closest(".panel");
-  if(paymentForm&&paymentForm.parentElement!==subscriptionBox)subscriptionBox.appendChild(paymentForm);
-  if(paymentMsg&&paymentMsg.parentElement!==subscriptionBox)subscriptionBox.appendChild(paymentMsg);
-  if(renewalMsg&&renewalMsg.parentElement!==subscriptionBox)subscriptionBox.appendChild(renewalMsg);
-  if(cancelBtn&&cancelBtn.parentElement!==subscriptionBox)subscriptionBox.appendChild(cancelBtn);
+  // Keep Billing accessible even when a subscription is due or expired, so customers can renew themselves.
+  if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
+  if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
+  if(renewalMsg&&renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
+  if(cancelBtn&&cancelBtn.parentElement!==billingCard)billingCard.appendChild(cancelBtn);
   [setupOrdersPanel,createPanel,productsPanel,cataloguesPanel].forEach(panel=>{if(panel)panel.classList.add("hidden");});
   businesses=[];
  }
