@@ -351,6 +351,14 @@ function setupCustomerDashboardLayout(){
  };
  root.querySelectorAll("[data-customer-tab]").forEach(btn=>btn.addEventListener("click",()=>showCustomerTab(btn.dataset.customerTab)));
  root.openCustomerTab=showCustomerTab;
+ // Use delegated click handling so the Overview call-to-action always opens My Products,
+ // even though that button is inserted later when the subscription dashboard loads.
+ root.addEventListener("click",event=>{
+  const createLink=event.target.closest("#createCatalogueStart");
+  if(!createLink||!root.contains(createLink))return;
+  event.preventDefault();
+  showCustomerTab("products");
+ });
  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
  customerDashboardLayoutReady=true;
 }
@@ -385,10 +393,7 @@ async function loadCustomerDashboard(){
   const startBtn=$("createCatalogueStart");
   if(startBtn){
    startBtn.textContent=hasCatalogue?"Manage My Products":"Create Your Catalogue";
-   startBtn.onclick=()=>{
-    if(typeof root.openCustomerTab==="function")root.openCustomerTab("products");
-    else root.querySelector('[data-customer-tab="products"]')?.click();
-   };
+   startBtn.onclick=null;
   }
   if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
   if(productsPanel)productsPanel.classList.toggle("hidden",!hasCatalogue);
