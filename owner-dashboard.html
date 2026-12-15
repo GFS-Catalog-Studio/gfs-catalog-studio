@@ -36,11 +36,24 @@ body .btn.green{background:#128c4a!important;color:#fff!important;border-color:#
 body a,body .link{color:#fff!important}
 body .green,body button.green{background:#128c4a!important;color:#fff!important}
 
+
+body.site-white{background:#fff!important;color:#000!important}
+body.site-white :where(.side,.main,.card,.panel,.auth,.notice,.empty){background:#fff!important;color:#000!important;border-color:#000!important}
+body.site-white :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#000!important;opacity:1!important}
+body.site-white input,body.site-white textarea,body.site-white select{background:#fff!important;color:#000!important;border:1px solid #000!important}
+body.site-white input::placeholder,body.site-white textarea::placeholder{color:#000!important;opacity:1!important}
+body.site-white .nav button{background:#fff!important;color:#000!important;border:1px solid #000!important}
+body.site-white .nav button.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-white .btn{background:#fff!important;color:#000!important;border:1px solid #000!important}
+body.site-white .btn.green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-white a,body.site-white .link{color:#000!important}
+body.site-white .green,body.site-white button.green{background:#128c4a!important;color:#fff!important}
+
 </style></head><body>
 <div id="auth" class="auth"><h1>GFS Owner sign in</h1><p class="muted">Sign in with your existing GFS owner account.</p><form id="login"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button class="btn green" type="submit">Sign in</button><p id="authMsg" class="muted"></p></form><p><a href="/" class="link">Back to GFS Catalog Studio</a></p></div>
 <div id="app" class="app hidden"><aside class="side"><div class="brand">GFS CATALOG STUDIO</div><small>Owner workspace</small><nav class="nav">
 <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button><button data-page="products">▣ &nbsp; Products</button><button data-page="orders">▤ &nbsp; Orders</button><button data-page="customers">♙ &nbsp; Customers</button><button data-page="inventory">▥ &nbsp; Inventory</button><button data-page="reports">▧ &nbsp; Reports</button><button data-page="analytics">◫ &nbsp; Analytics</button>
-</nav></aside><main class="main"><div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="welcome">Your business at a glance</div></div><button class="btn" id="refresh">Refresh</button></div>
+</nav></aside><main class="main"><div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="welcome">Your business at a glance</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="ownerThemeToggle" type="button">Switch to white</button><button class="btn" id="refresh">Refresh</button></div></div>
 <section class="section active" id="page-dashboard"><div class="stats">
 <div class="card"><span>Total Sales</span><div class="metric" id="sales">₦0</div><small class="muted">No store orders recorded</small></div>
 <div class="card"><span>Average Purchase Amount</span><div class="metric" id="average">₦0</div><small class="muted">Based on recorded store orders</small></div>
@@ -71,4 +84,21 @@ async function boot(){if(!db)return;const {data:{session},error:sessionError}=aw
 async function load(){const [b,p,c,s]=await Promise.all([db.from("businesses").select("id,name,slug,is_published,created_at").order("created_at",{ascending:false}),db.from("products").select("id,name,price,category,is_active,business_id").order("created_at",{ascending:false}),db.from("profiles").select("id,display_name,created_at").eq("role","customer").order("created_at",{ascending:false}),db.rpc("gfs_owner_subscription_overview")]);if(b.error||p.error||c.error){$("welcome").textContent="Could not load all dashboard data: "+(b.error||p.error||c.error).message;return;}allBusinesses=b.data||[];allProducts=p.data||[];customers=Array.isArray(c.data)?c.data:[];$("customersCount").textContent=customers.length;$("productsList").className=allProducts.length?"":"empty";$("productsList").innerHTML=allProducts.length?'<table class="table"><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th></tr>'+allProducts.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category||"—")+'</td><td>'+fmt(x.price)+'</td><td>'+(x.is_active?"Active":"Hidden")+'</td></tr>').join("")+'</table>':'No products have been added yet.';$("customersList").className=customers.length?"":"empty";$("customersList").innerHTML=customers.length?'<table class="table"><tr><th>Customer</th><th>Joined</th></tr>'+customers.map(x=>'<tr><td>'+safe(x.display_name||"Customer")+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>').join("")+'</table>':'No customer accounts yet.';$("inventoryList").className=allProducts.length?"":"empty";$("inventoryList").innerHTML=allProducts.length?'<table class="table"><tr><th>Product</th><th>Catalogue</th><th>Stock tracking</th></tr>'+allProducts.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(allBusinesses.find(y=>y.id===x.business_id)?.name||"—")+'</td><td>Not configured</td></tr>').join("")+'</table>':'No products yet.';const pay=customers.reduce((sum,x)=>sum+(x.payments||[]).filter(y=>y.status==="success").reduce((v,y)=>v+Number(y.amount_kobo||0),0),0);const active=customers.filter(x=>x.subscription?.status==="active").length;$("reportsSummary").innerHTML='<p><strong>Customer accounts:</strong> '+customers.length+'</p><p><strong>Active subscriptions:</strong> '+active+'</p><p><strong>Subscription payments recorded:</strong> '+fmt(pay/100)+'</p><p class="muted">Subscription payments are GFS service revenue, not sales made by catalogue businesses.</p>';$("analyticsSummary").innerHTML='<p><strong>Catalogues:</strong> '+allBusinesses.length+'</p><p><strong>Published catalogues:</strong> '+allBusinesses.filter(x=>x.is_published).length+'</p><p><strong>Products:</strong> '+allProducts.length+'</p><p><strong>Customer accounts:</strong> '+customers.length+'</p><p class="muted">Store sales analytics will be available after order tracking is implemented.</p>';}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("refresh").onclick=()=>load().catch(e=>showAuthError("Dashboard error: "+e.message));$("signout").onclick=async()=>{if(db){await db.auth.signOut();location.reload();}};$("login").onsubmit=async e=>{e.preventDefault();if(!db){showAuthError("Sign-in service is unavailable. Refresh the page and try again.");return;}const btn=$("login").querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Signing in…";showAuthError("Connecting securely…");try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data?.user)throw new Error("Sign-in was not completed. Please try again.");showAuthError("Signed in. Opening your owner dashboard…");location.reload();}catch(err){showAuthError(err.message||"Sign-in failed. Please try again.");btn.disabled=false;btn.textContent="Sign in";}};boot().catch(e=>showAuthError("Could not check your owner account: "+(e.message||"Please refresh and try again.")));
-</script></body></html>
+</script>
+<script>
+(function(){
+ const button=document.getElementById("ownerThemeToggle");
+ function apply(theme){
+  const white=theme==="white";
+  document.body.classList.toggle("site-white",white);
+  if(button)button.textContent=white?"Switch to black":"Switch to white";
+  try{localStorage.setItem("gfs-site-theme",white?"white":"black");}catch(e){}
+ }
+ let theme="black";
+ try{theme=localStorage.getItem("gfs-site-theme")||"black";}catch(e){}
+ apply(theme);
+ if(button)button.addEventListener("click",()=>apply(document.body.classList.contains("site-white")?"black":"white"));
+})();
+</script>
+
+</body></html>
