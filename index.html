@@ -390,7 +390,7 @@ async function loadCustomerDashboard(){
     if(!hasCatalogue && createPanel)createPanel.classList.remove("hidden");
    };
   }
-  if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
+  if(createPanel)createPanel.classList.add("hidden");
   if(hasCatalogue)$("customerCatalogueInfo").textContent="Your catalogue is ready to manage. Edit your catalogue details, products and public link from the sections above.";
   if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
   if(productsPanel)productsPanel.classList.remove("hidden");
