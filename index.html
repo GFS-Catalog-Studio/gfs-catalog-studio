@@ -442,7 +442,7 @@ async function loadCustomerDashboard(){
   $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
   $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
   $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("")||'<p class="muted">No catalogue yet. Create your first one from My Products.</p>';
-  document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){alert(error.message);return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
+  document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){console.error("GFS customer catalogue theme update error:",error);alert("We couldn’t update your catalogue colour. Please try again.");return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
   document.querySelectorAll("[data-customer-edit-business]").forEach(btn=>btn.onclick=()=>editCustomerBusiness(businesses.find(b=>b.id===btn.dataset.customerEditBusiness)));
   document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
   document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
@@ -472,7 +472,7 @@ async function editCustomerBusiness(b){
 }
 async function toggleCustomerPublish(id,published){
  const {error}=await db.from("businesses").update({is_published:!published,updated_at:new Date().toISOString()}).eq("id",id);
- if(error){alert(error.message);return;}await loadCustomerDashboard();
+ if(error){console.error("GFS customer publish update error:",error);alert("We couldn’t update your catalogue right now. Please try again.");return;}await loadCustomerDashboard();
 }
 $("customerBusinessForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("customerBusinessMsg","Creating your catalogue…");
@@ -743,17 +743,17 @@ $("editProductForm").addEventListener("submit",async e=>{
   if(!$("customer").classList.contains("hidden")){ $("customerProductBusiness").value=editedBusinessId; await loadCustomerProducts(); }
   else await loadProductManager();
   msg("editProductMsg","Product updated successfully.");
- }catch(err){msg("editProductMsg",err.message||"Could not save changes.",true);}
+ }catch(err){console.error("GFS product edit error:",err);msg("editProductMsg","We couldn’t save your product changes just now. Please check the details and photos, then try again.",true);}
 });
 async function toggleProduct(id,active){
  const {error}=await db.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
- if(error){alert(error.message);return;}
+ if(error){console.error("GFS product visibility update error:",error);alert("We couldn’t update this product right now. Please try again.");return;}
  if(!$("customer").classList.contains("hidden"))await loadCustomerProducts();else await loadProductManager();
 }
 async function deleteCustomerProduct(id,businessId){
  if(!confirm("Delete this product permanently? This cannot be undone."))return;
  const {error}=await db.from("products").delete().eq("id",id).eq("business_id",businessId);
- if(error){alert(error.message||"Could not delete this product.");return;}
+ if(error){console.error("GFS customer product delete error:",error);alert("We couldn’t delete this product just now. Please try again.");return;}
  await loadCustomerProducts();
 }
 
