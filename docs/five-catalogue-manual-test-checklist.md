@@ -38,7 +38,10 @@ This checklist is for the development branch only. Do not use real customer paym
 - [ ] Show the product again and confirm it returns to the public catalogue.
 - [ ] Delete only a disposable test product and confirm the confirmation identifies the correct product and catalogue.
 - [ ] Confirm deleting a product does not cause its product code to be reused.
-- [ ] Confirm each catalogue accepts up to 1,000 product records.
+- [ ] Confirm the customer dashboard displays the selected catalogue's current product count against the 1,000-product allowance.
+- [ ] Confirm the customer add-product form checks the current count before uploading photos and blocks adding when the catalogue already contains 1,000 products.
+- [ ] Confirm editing an existing product remains available when the catalogue already contains 1,000 products.
+- [ ] Confirm each catalogue accepts up to 1,000 product records in the isolated test database.
 - [ ] Confirm an attempted 1,001st product is rejected by the database.
 - [ ] Confirm each product accepts up to three photos.
 - [ ] Confirm an attempted fourth photo is rejected.
@@ -53,7 +56,7 @@ This checklist is for the development branch only. Do not use real customer paym
 ## F. Limits and billing — NOT YET VERIFIED
 - [ ] The five-slot restriction currently exists in the customer interface only. It still needs trusted database-side enforcement before production.
 - [ ] Owner-confirmed rule: 1,000 product records per catalogue, with up to three photos per product (maximum 3,000 product photos per catalogue).
-- [ ] The product and photo limits still need database-side enforcement and testing. Do not assume the draft limit is live.
+- [ ] The dashboard count check is only a convenience guard. The product and photo limits still need database-side enforcement and testing. Do not assume the draft limit is live.
 - [ ] Extra-catalogue monthly/yearly prices have not been approved. Do not display a proposed price or charge customers for extra slots.
 - [ ] Extra-catalogue checkout, verified webhook activation, entitlement expiry, refunds, and renewal handling are not implemented yet.
 - [ ] Do not use real Paystack payments to test this unfinished feature.
