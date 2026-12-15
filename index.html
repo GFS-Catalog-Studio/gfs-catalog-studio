@@ -675,17 +675,19 @@ async function uploadProductImages(businessId,inputs){
  const files=inputs.map(id=>$(id).files[0]).filter(Boolean);
  if(!files.length)throw new Error("Please choose at least one product photo.");
  if(files.length>3)throw new Error("You can upload up to three photos per product.");
- const urls=[];
+ // Validate every selected photo before starting any network request.
  for(const file of files){
   if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Use JPG, PNG, WEBP or GIF images.");
   if(file.size>10*1024*1024)throw new Error("Each image must be 10 MB or smaller.");
+ }
+ // Upload selected photos together instead of waiting for each upload in sequence.
+ return await Promise.all(files.map(async file=>{
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-70);
   const path=businessId+"/"+crypto.randomUUID()+"-"+safe;
   const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
   if(error)throw error;
-  const {data}=db.storage.from(BUCKET).getPublicUrl(path);urls.push(data.publicUrl);
- }
- return urls;
+  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+ }));
 }
 function syncItemFormLabels(businessSelectId,nameId,codeId,categoryId){
  const business=businesses.find(b=>b.id===$(businessSelectId).value)||workerJobs.find(j=>j.business_id===$(businessSelectId).value)?.businesses;
