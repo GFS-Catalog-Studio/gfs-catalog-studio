@@ -1166,5 +1166,13 @@ function renderProductDetail(b,p,slug){
 }
 start();
 </script>
+<style id="gfs-pure-black-final">
+body.site-dark:not(.public-catalogue),body.public-catalogue[data-catalogue-theme="black"]{background:#000!important;color:#fff!important}
+body.site-dark:not(.public-catalogue) *,body.public-catalogue[data-catalogue-theme="black"] *{text-shadow:none}
+body.site-dark:not(.public-catalogue) :where(.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.auth-box,.tabs .tab,.plain,input,textarea,select),body.public-catalogue[data-catalogue-theme="black"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body,.product-actions .view-action){background:#000!important;color:#fff!important;border:1px solid #fff!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,li,td,th,legend,summary,.muted,.tiny,.sub,footer,.code),body.public-catalogue[data-catalogue-theme="black"] :where(h1,h2,h3,p,span,small,strong,b,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty){color:#fff!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) .tabs .tab.active,body.site-dark:not(.public-catalogue) .btn.green,body.site-dark:not(.public-catalogue) .green,body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-action,body.public-catalogue[data-catalogue-theme="black"] .order{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-dark:not(.public-catalogue) :where(input,textarea)::placeholder{color:#fff!important;opacity:1!important}
+</style>
 </body>
 </html>
