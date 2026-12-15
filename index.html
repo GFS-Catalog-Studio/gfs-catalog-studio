@@ -377,7 +377,7 @@ async function loadCustomerDashboard(){
  const panes={overview:$("customerPane-overview"),products:$("customerPane-products"),catalogue:$("customerPane-catalogue"),billing:$("customerPane-billing")};
  const billingCard=$("customerBillingCard"),paymentForm=$("customerPaymentForm"),paymentMsg=$("customerPaymentMsg"),renewalMsg=$("customerRenewalMsg"),cancelBtn=$("cancelRenewalBtn"),paywall=$("customerPaywall"),paywallPayment=$("customerPaywallPayment");
  const setupOrdersPanel=$("customerSetupOrders")?.closest(".panel"),createPanel=$("customerBusinessForm")?.closest(".panel"),productsPanel=$("customerProductForm")?.closest(".panel"),cataloguesPanel=$("customerBusinessList")?.closest(".panel");
- const headerStatus=$("customerAccountStatus");
+ const headerStatus=$("customerAccountStatus"),subscriptionPanel=$("customerSubscriptionStatus")?.closest(".panel");
  if(isActive){
   const expiry=sub.current_period_end?new Date(sub.current_period_end).toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}):"the end of your paid period";
   $("customerSubscriptionStatus").textContent="Your subscription is active until "+expiry+(sub.cancel_at_period_end?" · Automatic renewal is cancelled; your access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
@@ -424,7 +424,7 @@ async function loadCustomerDashboard(){
    $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
   }
   if(headerStatus){headerStatus.textContent=accountLabel;headerStatus.style.background=accountBg;headerStatus.style.color=accountColor;headerStatus.style.border="1px solid "+accountBorder;headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
-  nav.classList.add("hidden");Object.values(panes).forEach(pane=>pane.classList.add("hidden"));paywall?.classList.remove("hidden");
+  nav.classList.add("hidden");Object.values(panes).forEach(pane=>pane.classList.add("hidden"));paywall?.classList.remove("hidden");subscriptionPanel?.classList.add("hidden");
   $("customerWelcomeAction")?.remove();
   // Keep Billing accessible even when a subscription is due or expired, so customers can renew themselves.
   if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
