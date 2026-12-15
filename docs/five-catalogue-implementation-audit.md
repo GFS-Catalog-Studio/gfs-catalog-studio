@@ -108,3 +108,38 @@ The latest development-branch `index.html` was checked again after the dashboard
 A phone-friendly manual QA checklist has been added at `docs/five-catalogue-manual-test-checklist.md`. It separates checks that can be performed in a test account from database/payment release blockers.
 
 The next free-path work remains frontend review and refinement on this feature branch. Do not merge or deploy this branch as a finished five-catalogue/payment release. The exact product-cap definition must be confirmed before enforcement is implemented; the five-slot guard also still needs trusted database-side enforcement.
+
+
+## 15 December 2026 — read-only production schema and security verification
+
+A read-only inspection of the connected Supabase production project was completed. No SQL changes, Edge Function deployments, or payment settings were changed.
+
+### Confirmed production schema facts
+
+- `public.businesses` has 6 rows; `public.products` has 36 rows.
+- `public.businesses.owner_id` is the customer ownership key.
+- `public.products.business_id` references `public.businesses.id`.
+- `public.products.image_urls` is a text array; `image_url` remains as a legacy single-image field.
+- `public.payment_transactions.payment_type` currently allows only `subscription` and `setup_fee`.
+- Payment transaction rows have a unique provider reference, stored amount in kobo, currency, status, and subscription/setup-fee details. There are no extra-catalogue quantity or interval columns yet.
+- The main subscription access helper is `private.gfs_subscription_access_valid(uuid)`. It allows access for an active subscription whose paid period has not ended, or a past-due subscription whose grace period has not ended.
+- The existing Paystack payment RPC has two overloads. The newer four-argument overload handles the current 1–12 month subscription and setup-fee calculation. The older two-argument overload remains restricted to a single NGN 2,000 payment. Extra-catalogue billing must use a separate path and must not call either overload accidentally.
+- Product codes are assigned by the existing global sequence trigger `gfs_products_assign_code` → `public.gfs_assign_product_code()` → `public.gfs_product_code_seq`. Preserve it unchanged.
+
+### RLS and security review
+
+- Customer business writes are restricted to the signed-in customer's own business rows, active customer profile, and valid main subscription access.
+- Customer product writes are checked through ownership of the related business, active customer profile, and valid main subscription access.
+- Public business reads require publication and, for customer-owned catalogues, valid main subscription access.
+- Public product reads require an active product, a published business, and valid main subscription access for customer-owned businesses.
+- The database security advisor currently reports callable SECURITY DEFINER warnings for `public.gfs_owner_record_manual_payment`, `public.gfs_owner_subscription_overview`, `public.gfs_is_owner`, and `public.gfs_worker_has_business`. It also reports that `public.gfs_payment_authorizations` has RLS enabled with no policies, and leaked-password protection is disabled.
+- These findings were observed only. No grants, functions, policies, or Auth settings were changed. They need a deliberate security review before production rollout.
+
+### Implementation consequences
+
+1. The extra-catalogue transaction type is not yet permitted by the current payment table constraint. A reviewed migration must add the new type and trusted metadata without weakening existing payment validation.
+2. Extra-slot entitlements must remain inaccessible to direct client writes. Only a trusted, verified payment path may activate them.
+3. The existing public catalogue visibility policies must be extended carefully so paid extra catalogues are visible only while both the main subscription and the corresponding extra-slot entitlement are valid.
+4. The five-slot limit needs a concurrency-safe server-side check on catalogue creation. The dashboard's JavaScript check is not a security boundary.
+5. The product cap must be enforced in the database, but its exact meaning must be confirmed before applying a migration: **1,000 product records per catalogue**, or **1,000 total product photos per catalogue**. These are different limits. The existing three-photo-per-product upload rule is separate.
+6. Do not run any DDL or change production security settings during this development pass. Use a separate test database/branch or a fully reviewed migration process before rollout.
