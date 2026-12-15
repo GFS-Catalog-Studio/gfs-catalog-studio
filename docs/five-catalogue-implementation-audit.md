@@ -1,0 +1,68 @@
+# Five-Catalogue System — Implementation Audit
+
+Status: verified technical audit for the development branch. No production database, Edge Function, Cloudflare deployment, or live dashboard was changed during this audit.
+
+## Confirmed current architecture
+
+- A row in `public.businesses` represents one customer catalogue; `owner_id` identifies the customer.
+- The customer dashboard currently loads all businesses for the signed-in owner.
+- The current dashboard has a single-catalogue creation flow. In `loadCustomerDashboard()`, it derives `hasCatalogue = businesses.length > 0` and hides the create-business form whenever at least one catalogue exists. The main action changes to “Continue Building My Catalogue”. This must change to support five separate catalogue slots.
+- The product form already exposes three optional photo inputs. The product payload stores the first photo in legacy `image_url` and all selected photos in `image_urls`.
+- The public product-detail route reads `image_urls` and falls back to `image_url`.
+- The customer dashboard currently loads the main subscription and uses the existing main-subscription access helper in business/product RLS and public catalogue visibility.
+- Current billing is implemented through `gfs-initialize-subscription`, `gfs-verify-subscription-payment`, `gfs-paystack-webhook`, and the database RPC `apply_gfs_paystack_payment`.
+- The active payment transaction schema currently has `payment_type` values `subscription` and `setup_fee`; it does not yet have an extra-catalogue purchase type or quantity/interval fields.
+
+## Important live-data compatibility finding
+
+The live database currently contains six catalogue rows distributed across two customer owners: one owner has five catalogues and another has one. This makes grandfathering mandatory. The rollout must not hide, delete, or require repurchasing any existing catalogue. The five-catalogue allowance should count existing catalogues toward the included five; customers already above the included allowance must retain existing catalogues and only need an extra-slot entitlement for additional new catalogues.
+
+## Required customer dashboard behaviour
+
+1. Replace the current boolean `hasCatalogue` rule with an entitlement-aware catalogue-slot model.
+2. Show five included slots for an eligible active subscriber. Each slot should show its catalogue name/status and actions to create or manage that catalogue.
+3. Permit creation in an empty included slot until all five are occupied. Do not hide the create flow merely because the customer already has one catalogue.
+4. When all five included slots are used, show the extra-catalogue purchase flow; never silently create a sixth catalogue.
+5. Keep subscription billing/renewal controls in the Billing section. Keep the small subscription status/expiry indicator visible on the dashboard.
+6. Keep each catalogue independently editable and preserve its permanent public slug/link.
+7. Enforce the maximum of 1,000 products per catalogue in the database, not only in browser code. Keep up to three photos per product; logo and cover images do not count toward product photos.
+
+## Required secure extra-catalogue payment lifecycle
+
+1. An authenticated customer selects a quantity and monthly/yearly interval.
+2. A server-side Edge Function calculates the amount from fixed server-side prices, validates the customer's account, and inserts a pending transaction with a unique Paystack reference.
+3. Extra-catalogue payments must use a distinct transaction type, separate from main subscription and setup-fee payments.
+4. The Paystack webhook validates the signature, loads the stored transaction, and independently verifies reference, amount, currency, and successful status with Paystack.
+5. A single idempotent database RPC locks the transaction and creates/extends the matching extra-slot entitlement atomically.
+6. The browser success redirect must never activate entitlements. Duplicate webhook/verification calls must not grant slots twice.
+7. Refunds must revoke or adjust only the matching extra-slot entitlement.
+8. An extra slot is usable only while its paid-through date is valid AND the main subscription access rule permits access. Expiry hides the extra catalogue from the public view without deleting its content.
+
+## Database and security work required before implementation
+
+- Add a private entitlement table keyed to the authenticated customer, with a unique payment transaction reference, quantity, interval, unit amount, start/end timestamps, and status.
+- Add trusted transaction fields for extra-catalogue quantity and billing interval, or a dedicated transaction detail table. Do not accept a client-supplied amount as authoritative.
+- Make slot allocation concurrency-safe. Two simultaneous create requests must not claim the same included or paid slot.
+- Update the private main-subscription access helper and the public catalogue visibility query so an extra catalogue remains public only when its matching entitlement and main subscription are valid.
+- Review all relevant RLS policies for both customer writes and public reads.
+- The current draft SQL creates `gfs_assign_product_code()` as a `SECURITY DEFINER` function in the exposed `public` schema. Before use, move privileged helper functions into a non-exposed schema, restrict execution grants, and confirm the trigger's required privileges. Do not add a publicly callable security-definer endpoint accidentally.
+- The current draft counter is per catalogue, which matches per-catalogue codes. Verify existing product codes and counter seeds before applying it; never rewrite existing codes or reuse a deleted code.
+- The live `apply_gfs_paystack_payment` RPC has an older two-argument overload that only accepts a single ₦2,000 payment, alongside a newer four-argument overload that supports the current 1–12-month subscription and setup fee. Future extra-catalogue processing must use a separate RPC path and must not weaken or accidentally call the old overload.
+
+## Verified implementation blockers
+
+- The five-slot customer dashboard is not implemented yet: current code hides catalogue creation after the first catalogue.
+- Extra-catalogue payment initialization, verification, webhook activation, refund handling, and entitlement storage are not implemented yet.
+- Existing main-subscription payment and renewal functions must remain unchanged while the separate extra-catalogue path is built.
+- The database foundation SQL remains a draft. It has not been applied to production.
+- The feature branch has not been deployed to Cloudflare Pages.
+
+## Safe next sequence
+
+1. Build and test the entitlement schema/RPC design in an isolated development database or migration review environment.
+2. Implement the separate extra-catalogue payment Edge Function and webhook/RPC path.
+3. Update the customer dashboard to show five included slots plus paid extra slots.
+4. Update product-limit and image-limit enforcement, including safe handling of legacy product data.
+5. Test grandfathering, concurrent slot creation, duplicate webhooks, failed/incorrect payments, expiry, renewal, refunds, and public catalogue visibility.
+6. Review RLS and Supabase security/performance findings.
+7. Prepare a draft pull request for review. Do not merge or deploy to production until the tests pass and the owner explicitly approves rollout.
