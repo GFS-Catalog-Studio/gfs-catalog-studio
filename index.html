@@ -356,7 +356,7 @@ async function loadCustomerDashboard(){
   const expiry=sub.current_period_end?new Date(sub.current_period_end).toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}):"the end of your paid period";
   $("customerSubscriptionStatus").textContent="Your subscription is active until "+expiry+(sub.cancel_at_period_end?" · Automatic renewal is cancelled; your access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
   $("customerCatalogueInfo").textContent="Your private catalogue dashboard is active. Create and manage your products, then organise your public catalogue.";
-  if(headerStatus){headerStatus.textContent="ACTIVE";headerStatus.style.background="#dcfce7";headerStatus.style.color="#166534";headerStatus.style.border="1px solid #86efac";headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
+  if(headerStatus){headerStatus.textContent="ACTIVE";headerStatus.style.background="#00e676";headerStatus.style.color="#003b1d";headerStatus.style.border="2px solid #00c853";headerStatus.style.padding="9px 17px";headerStatus.style.fontSize="14px";headerStatus.style.fontWeight="900";headerStatus.style.letterSpacing=".8px";headerStatus.style.boxShadow="0 0 0 3px rgba(0,230,118,.18),0 0 18px rgba(0,230,118,.75),0 0 32px rgba(0,200,83,.4)";}
   nav.classList.remove("hidden");
   if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
   if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
@@ -364,7 +364,7 @@ async function loadCustomerDashboard(){
   if(cancelBtn&&cancelBtn.parentElement!==billingCard)billingCard.appendChild(cancelBtn);
   const welcome=$("customerWelcomeAction")||document.createElement("div");
   welcome.id="customerWelcomeAction";welcome.className="notice";
-  welcome.innerHTML='<div class="row between"><div><h2>Welcome to GFS Catalog Studio</h2><p class="muted">Your dashboard is active. You can now create and manage your catalogue.</p></div><span class="status" style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:7px 13px">ACTIVE</span></div><button id="createCatalogueStart" class="btn green" type="button">Create Your Catalogue</button>';
+  welcome.innerHTML='<div><h2>Welcome to GFS Catalog Studio</h2><p class="muted">Your dashboard is active. You can now create and manage your catalogue.</p></div><button id="createCatalogueStart" class="btn green" type="button">Create Your Catalogue</button>';
   if(!welcome.parentElement)panes.overview.appendChild(welcome);
   const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
   if(be)throw be;
@@ -374,10 +374,8 @@ async function loadCustomerDashboard(){
   if(startBtn){
    startBtn.textContent=hasCatalogue?"Manage My Products":"Create Your Catalogue";
    startBtn.onclick=()=>{
-    root.querySelectorAll("[data-customer-tab]").forEach(x=>x.classList.toggle("active",x.dataset.customerTab==="products"));
-    Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="products"));
-    if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
-    if(productsPanel)productsPanel.classList.toggle("hidden",!hasCatalogue);
+    const productsTab=root.querySelector('[data-customer-tab="products"]');
+    if(productsTab)productsTab.click();
    };
   }
   if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
