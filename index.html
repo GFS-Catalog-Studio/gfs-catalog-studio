@@ -118,6 +118,54 @@ body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-actio
 body.public-catalogue .product-actions .order-action{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
 body.public-catalogue .product-grid .price{color:inherit!important}
 
+
+/* GFS professional finish: consistent surfaces, crisp readable text, and clear green active states. */
+body.site-dark:not(.public-catalogue){
+ --ink:#ffffff;--muted:#e2e8f0;--line:#34445d;--bg:#0b1220;--soft:#111c2e;
+ background:#0b1220!important;color:#fff!important;
+}
+body.site-white:not(.public-catalogue){
+ --ink:#101828;--muted:#344054;--line:#d0d5dd;--bg:#f7f9fc;--soft:#fff;
+ background:#f7f9fc!important;color:#101828!important;
+}
+body.site-dark:not(.public-catalogue) :where(.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.auth-box){
+ background:#111c2e!important;color:#fff!important;border-color:#34445d!important;box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+body.site-white:not(.public-catalogue) :where(.panel,.card,.customer-welcome,.customer-welcome-grid>div,.notice,.edit-box,.file-box,.empty,.auth-box){
+ background:#fff!important;color:#101828!important;border-color:#d0d5dd!important;box-shadow:0 5px 20px rgba(16,24,40,.06);
+}
+body.site-dark:not(.public-catalogue) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,li,td,th,legend,summary,.muted,.tiny,.sub,footer,.code){color:#fff!important;opacity:1!important}
+body.site-white:not(.public-catalogue) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,li,td,th,legend,summary,.muted,.tiny,.sub,footer,.code){color:#101828!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) :where(input,textarea,select){background:#0b1424!important;color:#fff!important;border:1px solid #64748b!important}
+body.site-white:not(.public-catalogue) :where(input,textarea,select){background:#fff!important;color:#101828!important;border:1px solid #98a2b3!important}
+body.site-dark:not(.public-catalogue) :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}
+body.site-white:not(.public-catalogue) :where(input,textarea)::placeholder{color:#344054!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) .tabs .tab{background:#17243a!important;color:#fff!important;border:1px solid #52647d!important}
+body.site-white:not(.public-catalogue) .tabs .tab{background:#fff!important;color:#101828!important;border:1px solid #98a2b3!important}
+body.site-dark:not(.public-catalogue) .tabs .tab.active,body.site-white:not(.public-catalogue) .tabs .tab.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important;box-shadow:0 0 0 2px rgba(18,140,74,.18)}
+body.site-dark:not(.public-catalogue) .status{background:#14532d!important;color:#fff!important;border:1px solid #16a34a!important}
+body.site-white:not(.public-catalogue) .status{background:#dcfce7!important;color:#14532d!important;border:1px solid #16a34a!important}
+body.site-dark:not(.public-catalogue) .plain{background:#23324a!important;color:#fff!important;border:1px solid #64748b!important}
+body.site-white:not(.public-catalogue) .plain{background:#f2f4f7!important;color:#101828!important;border:1px solid #98a2b3!important}
+body.site-dark:not(.public-catalogue) a:not(.btn):not(.order):not(.green){color:#86efac!important}
+body.site-white:not(.public-catalogue) a:not(.btn):not(.order):not(.green){color:#166534!important}
+body.site-dark:not(.public-catalogue) .btn.green,body.site-white:not(.public-catalogue) .btn.green,body.site-dark:not(.public-catalogue) .green,body.site-white:not(.public-catalogue) .green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-dark:not(.public-catalogue) :where(button,a,.btn,.tab){opacity:1!important}
+body.site-white:not(.public-catalogue) :where(button,a,.btn,.tab){opacity:1!important}
+body.site-dark:not(.public-catalogue) :where(button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:3px solid #4ade80!important;outline-offset:2px}
+body.site-white:not(.public-catalogue) :where(button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:3px solid #128c4a!important;outline-offset:2px}
+body.public-catalogue[data-catalogue-theme="black"]{background:#080d16!important;color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body){background:#111c2e!important;color:#fff!important;border-color:#34445d!important}
+body.public-catalogue[data-catalogue-theme="black"] :where(h1,h2,h3,p,span,small,strong,b,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty){color:#fff!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-grid .product-name{color:#fff!important}
+body.public-catalogue[data-catalogue-theme="black"] .product-actions .view-action{background:#17243a!important;color:#fff!important;border:1px solid #aab8ca!important}
+body.public-catalogue[data-catalogue-theme="white"]{background:#f7f9fc!important;color:#101828!important}
+body.public-catalogue[data-catalogue-theme="white"] :where(.catalogue-intro,#catalogueListWrap,#productDetail,.product-grid .card,.product-grid .card-body){background:#fff!important;color:#101828!important;border-color:#d0d5dd!important}
+body.public-catalogue[data-catalogue-theme="white"] :where(h1,h2,h3,p,span,small,strong,b,label,li,.muted,.tiny,.code,.catalogue-description,.catalogue-identity,.catalogue-items-head,.empty){color:#101828!important;opacity:1!important}
+body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-action{background:#fff!important;color:#101828!important;border:1px solid #344054!important}
+body.public-catalogue .product-actions .order-action,body.public-catalogue .order{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.public-catalogue :where(button,a){opacity:1!important}
+
 </style>
 </head>
 <body>
