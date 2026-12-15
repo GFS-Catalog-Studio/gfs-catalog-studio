@@ -70,3 +70,26 @@ The live database currently contains six catalogue rows distributed across two c
 ## Additional production security review finding
 
 A read-only Supabase security review reports existing warnings for publicly executable or authenticated-callable `SECURITY DEFINER` functions, including the owner manual-payment and owner-subscription-overview RPCs. This is separate from the five-catalogue feature, but it matters because the new entitlement RPCs must not repeat this exposure. Before rollout, restrict privileged RPC execution to the intended trusted role/path and move internal helpers out of the exposed `public` schema where appropriate. The current production functions were not modified as part of this review.
+
+
+## 15 December 2026 — implementation progress
+
+The development branch now contains a first customer-dashboard implementation pass:
+
+- Customer navigation now puts **My Catalogues** before **Add Products**.
+- The create-catalogue form is placed inside **My Catalogues**, not mixed into the product-entry page.
+- The dashboard shows use of the five included catalogue slots and allows creation while fewer than five catalogues exist.
+- Existing catalogues remain listed; the client-side limit does not delete or unpublish existing data.
+- Each catalogue card opens its own owner-only preview route. In that preview, all products (including hidden products) are shown with Edit, Hide/Show, and Delete actions.
+- The customer product list now displays the saved product photo thumbnails, and the delete confirmation shows a product image, product name, product code, and catalogue name.
+- The frontend JavaScript passed a syntax parse check, and the edited HTML has no duplicate static IDs.
+
+Important limitations still outstanding:
+
+- The five-slot limit is currently a dashboard guard only. It is not yet enforced by a database trigger/RPC, so it must not be treated as production-secure until the database work is tested.
+- Extra-catalogue checkout, transaction type, entitlement records, webhook handling, and verified payment RPC are not implemented.
+- The suggested extra-slot prices in the earlier design (₦1,000/month or ₦12,000/year) remain proposals and require owner approval.
+- The product-cap SQL is still a reviewed draft, not applied. Production already uses a global product-code sequence; preserve it. The previous per-catalogue counter draft was corrected and must not be used.
+- No Supabase production schema, Edge Function, Paystack mode, or Cloudflare production deployment was changed.
+
+Next safe step: create a temporary Supabase development branch, apply the reviewed migration there, implement and test the extra-slot billing lifecycle, then deploy the complete customer experience to a preview URL before production rollout.
