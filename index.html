@@ -319,7 +319,6 @@ function setupCustomerDashboardLayout(){
  const root=$("customer");
  if(!root)return;
  const header=root.querySelector(".row.between");
- // Keep the account status visible while customers move between dashboard sections.
  if(header){
   header.style.position="sticky";
   header.style.top="0";
@@ -336,14 +335,20 @@ function setupCustomerDashboardLayout(){
  header.insertAdjacentElement("afterend",nav);
  const panes={overview:document.createElement("div"),products:document.createElement("div"),catalogue:document.createElement("div"),billing:document.createElement("div")};
  Object.entries(panes).forEach(([key,pane])=>{pane.id="customerPane-"+key;pane.dataset.customerPane=key;});
- const allPanels=Array.from(root.querySelectorAll(":scope > .panel"));
- const subscriptionPanel=allPanels[0],setupOrdersPanel=allPanels[1],createPanel=allPanels[2],productsPanel=allPanels[3],cataloguesPanel=allPanels[4];
- if(subscriptionPanel){
-  const billingCard=document.createElement("div");
-  billingCard.id="customerBillingCard";billingCard.className="panel";
-  billingCard.innerHTML="<h2>Subscription plan &amp; payment</h2><p class='muted tiny'>Choose your subscription period, manage automatic renewal, or pay for additional months.</p>";
-  panes.overview.appendChild(subscriptionPanel);panes.billing.appendChild(billingCard);
- }
+ // Select panels by their contents, not DOM order. The welcome/paywall panel is
+ // intentionally separate from the subscription-status panel in the HTML.
+ const paywallPanel=$("customerPaywall")?.closest(".panel");
+ const subscriptionPanel=$("customerSubscriptionStatus")?.closest(".panel");
+ const setupOrdersPanel=$("customerSetupOrders")?.closest(".panel");
+ const createPanel=$("customerBusinessForm")?.closest(".panel");
+ const productsPanel=$("customerProductForm")?.closest(".panel");
+ const cataloguesPanel=$("customerBusinessList")?.closest(".panel");
+ if(paywallPanel)panes.overview.appendChild(paywallPanel);
+ if(subscriptionPanel)panes.overview.appendChild(subscriptionPanel);
+ const billingCard=document.createElement("div");
+ billingCard.id="customerBillingCard";billingCard.className="panel";
+ billingCard.innerHTML="<h2>Subscription plan &amp; payment</h2><p class='muted tiny'>Choose your subscription period, manage automatic renewal, or pay for additional months.</p>";
+ panes.billing.appendChild(billingCard);
  if(setupOrdersPanel)panes.billing.appendChild(setupOrdersPanel);
  if(createPanel)panes.catalogue.appendChild(createPanel);
  if(productsPanel)panes.products.appendChild(productsPanel);
@@ -356,8 +361,6 @@ function setupCustomerDashboardLayout(){
  };
  root.querySelectorAll("[data-customer-tab]").forEach(btn=>btn.addEventListener("click",()=>showCustomerTab(btn.dataset.customerTab)));
  root.openCustomerTab=showCustomerTab;
- // Use delegated click handling so the Overview call-to-action always opens My Products,
- // even though that button is inserted later when the subscription dashboard loads.
  root.addEventListener("click",async event=>{
   const createLink=event.target.closest("#createCatalogueStart");
   if(!createLink||!root.contains(createLink))return;
