@@ -361,9 +361,11 @@ function setupCustomerDashboardLayout(){
  if(cataloguesPanel){
   const extraPanel=document.createElement("div");extraPanel.id="customerExtraCataloguePanel";extraPanel.className="panel";
   extraPanel.innerHTML='<h2>Need more catalogues?</h2><p class="tiny muted">Your subscription includes 2 catalogues. Buy extra catalogue slots for ₦1,000 each, up to 3 additional catalogues.</p><label for="customerExtraCatalogueQuantity">Choose extra catalogue slots</label><select id="customerExtraCatalogueQuantity"><option value="1">1 extra catalogue — ₦1,000</option><option value="2">2 extra catalogues — ₦2,000</option><option value="3">3 extra catalogues — ₦3,000</option></select><p id="customerExtraCatalogueBalance" class="tiny muted"></p><button id="customerBuyExtraCatalogues" class="btn green" type="button">Buy extra catalogue slot</button><p id="customerExtraCatalogueMsg" class="msg"></p>';
-  panes.catalogue.appendChild(extraPanel);panes.catalogue.appendChild(cataloguesPanel);
+  panes.catalogue.appendChild(cataloguesPanel);
+  if(createPanel)panes.catalogue.appendChild(createPanel);
+  panes.catalogue.appendChild(extraPanel);
  }
- if(createPanel)panes.catalogue.appendChild(createPanel);
+ if(createPanel&&!cataloguesPanel)panes.catalogue.appendChild(createPanel);
  if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2+customerExtraCatalogueSlots);};panes.catalogue.appendChild(productsPanel);}
  Object.values(panes).forEach(pane=>root.appendChild(pane));
  const showCustomerTab=(selected)=>{
@@ -418,8 +420,11 @@ async function loadCustomerDashboard(){
   if(extraSlotsError)throw extraSlotsError;
   customerExtraCatalogueSlots=Number(extraSlots||0);
   businesses=owned||[];
-  const extraBalance=$("customerExtraCatalogueBalance");
-  if(extraBalance)extraBalance.textContent="You currently have "+customerExtraCatalogueSlots+" paid extra slot(s). "+Math.max(0,3-customerExtraCatalogueSlots)+" more can be purchased.";
+  const extraBalance=$("customerExtraCatalogueBalance"),extraPanel=$("customerExtraCataloguePanel"),extraQuantity=$("customerExtraCatalogueQuantity");
+  const remainingExtraSlots=Math.max(0,3-customerExtraCatalogueSlots);
+  if(extraBalance)extraBalance.textContent="You currently have "+customerExtraCatalogueSlots+" paid extra slot(s). "+remainingExtraSlots+" more can be purchased.";
+  if(extraPanel)extraPanel.classList.toggle("hidden",remainingExtraSlots===0);
+  if(extraQuantity){extraQuantity.innerHTML=Array.from({length:remainingExtraSlots},(_,i)=>{const q=i+1;return '<option value="'+q+'">'+q+' extra '+(q===1?'catalogue':'catalogues')+' — ₦'+(q*1000).toLocaleString('en-NG')+'</option>';}).join("");}
   const hasCatalogue=businesses.length>0;
   const startBtn=$("createCatalogueStart");
   if(startBtn){
