@@ -108,8 +108,8 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <label>WhatsApp number *</label><input id="customerBusinessWhatsapp" required placeholder="2348012345678">
 <label>Catalogue type</label><select id="customerBusinessType"><option value="products">Product catalogue</option><option value="menu">Food menu / services menu</option></select><label>Catalogue colour</label><select id="customerBusinessTheme"><option value="black">Black</option><option value="white">White</option></select>
 <label>Business description (optional)</label><textarea id="customerBusinessDescription" placeholder="Introduce your business"></textarea>
-<label>Business logo (optional)</label><input id="customerBusinessLogo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-<label>Cover photo (optional)</label><input id="customerBusinessCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<label>Business logo (optional)</label><input id="customerBusinessLogo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="tiny muted">Upload your business or brand logo. If you do not have a logo yet, you can leave this blank. A clear brand image works best.</p>
+<label>Cover photo (optional)</label><input id="customerBusinessCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="tiny muted">Upload a wide photo that shows your business, products or brand. You can leave this blank and add one later.</p>
 <button class="btn green" type="submit">Create my catalogue</button>
 </form><p id="customerBusinessMsg" class="msg"></p></div>
 <div class="panel"><h2>Add and manage products or menu items</h2><p class="muted tiny">Use this section to add products, edit names and prices, replace photos, hide items, or delete products. Saved changes update your public catalogue.</p><form id="customerProductForm">
@@ -484,7 +484,8 @@ $("customerBusinessForm").addEventListener("submit",async e=>{
  }catch(err){
   const detail=String(err?.message||"");
   const subscriptionBlocked=err?.code==="42501"||/row-level security|row level security|permission denied/i.test(detail);
-  msg("customerBusinessMsg",subscriptionBlocked?"No active subscription found. Please subscribe to continue.":(detail||"Could not create catalogue. Please try again."),true);
+  console.error("GFS catalogue creation error:",err);
+  msg("customerBusinessMsg",subscriptionBlocked?"Your subscription is not active yet. Please subscribe to create your catalogue.":"We couldn't create your catalogue just now. Please check your details and try again. If the problem continues, contact GFS support.",true);
  }
 });
 $("customerProductForm").addEventListener("submit",async e=>{
@@ -643,7 +644,7 @@ async function uploadSingleImage(file,folder){
  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("Use JPG, PNG, WEBP or GIF images.");
  if(file.size>10*1024*1024)throw new Error("Each image must be 10 MB or smaller.");
  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-70);
- const path=folder+"/"+crypto.randomUUID()+"-"+safe;
+ const path=currentUser.id+"/"+folder+"/"+crypto.randomUUID()+"-"+safe;
  const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
  if(error)throw error;
  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
