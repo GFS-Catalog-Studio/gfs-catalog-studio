@@ -346,7 +346,12 @@ function setupCustomerDashboardLayout(){
  const panes={overview:document.createElement("div"),products:document.createElement("div"),catalogue:document.createElement("div"),billing:document.createElement("div")};
  Object.entries(panes).forEach(([key,pane])=>{pane.id="customerPane-"+key;pane.dataset.customerPane=key;});
  const allPanels=Array.from(root.querySelectorAll(":scope > .panel"));
- const subscriptionPanel=allPanels[0],setupOrdersPanel=allPanels[1],createPanel=allPanels[2],productsPanel=allPanels[3],cataloguesPanel=allPanels[4];
+ // Keep the unpaid welcome/paywall outside the paid dashboard tabs.
+ // The subscription/billing panel is the next panel after that paywall.
+ const paywallPanel=$("customerPaywall");
+ const subscriptionPanel=allPanels.find(panel=>panel!==paywallPanel);
+ const remainingPanels=allPanels.filter(panel=>panel!==paywallPanel&&panel!==subscriptionPanel);
+ const [setupOrdersPanel,createPanel,productsPanel,cataloguesPanel]=remainingPanels;
  if(subscriptionPanel){
   const billingCard=document.createElement("div");
   billingCard.id="customerBillingCard";billingCard.className="panel";
