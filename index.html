@@ -57,9 +57,17 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <section id="setup" class="panel hidden"><h2>Connection problem</h2><p id="setupMsg" class="muted">The app could not connect. Please check the Supabase configuration.</p></section>
 <section id="login" class="panel hidden">
 <h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
-<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button><button class="btn plain" id="showRegister" type="button">Create customer account</button></div></form><p id="loginMsg" class="msg"></p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button><button class="btn plain" id="showRegister" type="button">Create customer account</button></div></form><p><a href="#" id="showForgotPassword">Forgot Password?</a></p><p id="loginMsg" class="msg"></p>
 </section>
-<section id="register" class="panel hidden">
+<section id="forgotPassword" class="panel hidden">
+  <h1>Forgot Password?</h1><p class="muted">Enter the email address you used to create your GFS Catalog Studio account. We'll send you a password reset link.</p>
+  <form id="forgotPasswordForm"><label>Email address</label><input id="forgotEmail" type="email" required autocomplete="email"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Send reset link</button><button class="btn plain" id="forgotBackToLogin" type="button">Back to sign in</button></div></form><p id="forgotPasswordMsg" class="msg"></p>
+ </section>
+ <section id="resetPassword" class="panel hidden">
+  <h1>Create a new password</h1><p class="muted">Choose a new password for your GFS Catalog Studio account.</p>
+  <form id="resetPasswordForm"><label>New password</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"><label>Confirm new password</label><input id="confirmNewPassword" type="password" minlength="8" required autocomplete="new-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Save new password</button></div></form><p id="resetPasswordMsg" class="msg"></p>
+ </section>
+ <section id="register" class="panel hidden">
 <h1>Create your customer account</h1><p class="muted">Register to start your own GFS Catalog Studio catalogue.</p>
 <form id="registerForm">
 <label>Your name *</label><input id="registerName" required autocomplete="name">
@@ -228,7 +236,7 @@ const waUrl=(number,text)=>"https://wa.me/"+String(number||"").replace(/\D/g,"")
 let db=null,currentUser=null,profile=null,businesses=[],workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
 function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
-function hideMain(){["login","register","customer","owner","worker","catalogue","setup"].forEach(hide);}
+function hideMain(){["login","register","forgotPassword","resetPassword","customer","owner","worker","catalogue","setup"].forEach(hide);}
 function setTab(tabId){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tabId));
  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tabId));
@@ -264,6 +272,28 @@ $("loginForm").addEventListener("submit",async e=>{
  if(error){msg("loginMsg",error.message,true);return;}location.href=location.pathname;
 });
 $("showRegister").onclick=()=>{hide("login");show("register");};
+$("showForgotPassword").onclick=e=>{e.preventDefault();$("forgotEmail").value=$("email").value.trim();hide("login");show("forgotPassword");};
+$("forgotBackToLogin").onclick=()=>{hide("forgotPassword");show("login");};
+$("forgotPasswordForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg("forgotPasswordMsg","Sending reset link…");
+ const email=$("forgotEmail").value.trim();
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?reset=1"});
+ if(error){msg("forgotPasswordMsg",error.message,true);return;}
+ msg("forgotPasswordMsg","If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
+});
+$("resetPasswordForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const password=$("newPassword").value,confirm=$("confirmNewPassword").value;
+ if(password.length<8){msg("resetPasswordMsg","Your password must be at least 8 characters.",true);return;}
+ if(password!==confirm){msg("resetPasswordMsg","The passwords do not match. Please try again.",true);return;}
+ msg("resetPasswordMsg","Updating your password…");
+ const {error}=await db.auth.updateUser({password});
+ if(error){msg("resetPasswordMsg",error.message,true);return;}
+ await db.auth.signOut();
+ history.replaceState({},document.title,location.pathname);
+ $("loginMsg").textContent="Your password has been updated. You can now sign in.";
+ hide("resetPassword");show("login");
+});
 $("backToLogin").onclick=()=>{hide("register");show("login");};
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("registerMsg","Creating your account…");
