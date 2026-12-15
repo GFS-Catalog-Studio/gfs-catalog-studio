@@ -315,7 +315,7 @@ function setupCustomerDashboardLayout(){
  if(!root)return;
  const header=root.querySelector(".row.between");
  const nav=document.createElement("div");
- nav.className="tabs";
+ nav.className="tabs hidden";
  nav.id="customerNavigation";
  nav.innerHTML='<button class="tab active" type="button" data-customer-tab="overview">Overview</button><button class="tab" type="button" data-customer-tab="catalogue">My Catalogue</button><button class="tab" type="button" data-customer-tab="products">My Products</button><button class="tab" type="button" data-customer-tab="billing">Settings &amp; Billing</button>';
  header.insertAdjacentElement("afterend",nav);
@@ -328,16 +328,10 @@ function setupCustomerDashboardLayout(){
  const productsPanel=allPanels[3];
  const cataloguesPanel=allPanels[4];
  if(subscriptionPanel){
-  const paymentForm=$("customerPaymentForm");
-  const paymentMsg=$("customerPaymentMsg");
   const billingCard=document.createElement("div");
+  billingCard.id="customerBillingCard";
   billingCard.className="panel";
   billingCard.innerHTML="<h2>Subscription plan &amp; payment</h2><p class='muted tiny'>Choose your subscription period, manage automatic renewal, or pay for additional months.</p>";
-  if(paymentForm)billingCard.appendChild(paymentForm);
-  if(paymentMsg)billingCard.appendChild(paymentMsg);
-  const renewalMsg=$("customerRenewalMsg");
-  if(renewalMsg)billingCard.appendChild(renewalMsg);
-  if($("cancelRenewalBtn"))billingCard.insertBefore($("cancelRenewalBtn"),billingCard.querySelector("form"));
   panes.overview.appendChild(subscriptionPanel);
   panes.billing.appendChild(billingCard);
  }
@@ -358,41 +352,87 @@ async function loadCustomerDashboard(){
  setupCustomerDashboardLayout();
  const {data:sub,error}=await db.from("subscriptions").select("status,current_period_end,auto_renew,grace_period_ends_at,cancel_at_period_end").eq("user_id",currentUser.id).maybeSingle();
  if(error) throw error;
- if(sub && sub.status==="active"){
-  $("customerSubscriptionStatus").textContent="Active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.cancel_at_period_end?" · Automatic renewal cancelled; access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
-  $("customerCatalogueInfo").textContent="Manage your catalogue below. Add products, update details and photos, and share your public link when you are ready.";
- } else if(sub && sub.status==="past_due"){
-  $("customerSubscriptionStatus").textContent="Payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore access.");
+ const isActive=!!(sub && sub.status==="active");
+ const nav=$("customerNavigation");
+ const panes={overview:$("customerPane-overview"),catalogue:$("customerPane-catalogue"),products:$("customerPane-products"),billing:$("customerPane-billing")};
+ const billingCard=$("customerBillingCard");
+ const paymentForm=$("customerPaymentForm");
+ const paymentMsg=$("customerPaymentMsg");
+ const renewalMsg=$("customerRenewalMsg");
+ const cancelBtn=$("cancelRenewalBtn");
+ const setupOrdersPanel=$("customerSetupOrders")?.closest(".panel");
+ const createPanel=$("customerBusinessForm")?.closest(".panel");
+ const productsPanel=$("customerProductForm")?.closest(".panel");
+ const cataloguesPanel=$("customerBusinessList")?.closest(".panel");
+ if(isActive){
+  $("customerSubscriptionStatus").textContent="Your subscription is active until "+new Date(sub.current_period_end).toLocaleDateString("en-NG")+(sub.cancel_at_period_end?" · Automatic renewal cancelled; access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
+  $("customerCatalogueInfo").textContent="Your subscription is ready. Create your online catalogue and start adding your products.";
+  nav.classList.remove("hidden");
+  if(paymentForm && paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
+  if(paymentMsg && paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
+  if(renewalMsg && renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
+  if(cancelBtn && cancelBtn.parentElement!==billingCard)billingCard.insertBefore(cancelBtn,billingCard.querySelector("form"));
+  const welcome=$("customerWelcomeAction")||document.createElement("div");
+  welcome.id="customerWelcomeAction";
+  welcome.className="notice";
+  welcome.innerHTML='<h2>Welcome to GFS Catalog Studio!</h2><p class="muted">Your subscription is ready. You can now create your online catalogue.</p><button id="createCatalogueStart" class="btn green" type="button">Create Your Catalogue</button>';
+  if(!welcome.parentElement)panes.overview.appendChild(welcome);
+  const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
+  if(be) throw be;
+  businesses=owned||[];
+  const hasCatalogue=businesses.length>0;
+  const startBtn=$("createCatalogueStart");
+  if(startBtn){
+   startBtn.textContent=hasCatalogue?"View My Catalogue":"Create Your Catalogue";
+   startBtn.onclick=()=>{
+    root.querySelectorAll("[data-customer-tab]").forEach(x=>x.classList.toggle("active",x.dataset.customerTab==="catalogue"));
+    Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="catalogue"));
+    if(!hasCatalogue && createPanel)createPanel.classList.remove("hidden");
+   };
+  }
+  if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
+  if(hasCatalogue)$("customerCatalogueInfo").textContent="Your catalogue is ready to manage. Edit your catalogue details, products and public link from the sections above.";
+  if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
+  if(productsPanel)productsPanel.classList.remove("hidden");
+  if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");
  } else {
-  $("customerSubscriptionStatus").textContent="No active subscription yet. Choose a duration below to activate your catalogue service.";
+  $("customerSubscriptionStatus").textContent=sub && sub.status==="past_due"
+   ?"Your payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore catalogue access.")
+   :"No active subscription yet. Choose a subscription plan below to activate your catalogue service.";
+  $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
+  nav.classList.add("hidden");
+  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
+  $("customerWelcomeAction")?.remove();
+  if(paymentForm && paymentForm.parentElement!==$("customerSubscriptionStatus").parentElement) $("customerSubscriptionStatus").closest(".panel").appendChild(paymentForm);
+  if(paymentMsg && paymentMsg.parentElement!==$("customerSubscriptionStatus").closest(".panel"))$("customerSubscriptionStatus").closest(".panel").appendChild(paymentMsg);
+  if(renewalMsg && renewalMsg.parentElement!==$("customerSubscriptionStatus").closest(".panel"))$("customerSubscriptionStatus").closest(".panel").appendChild(renewalMsg);
+  if(cancelBtn && cancelBtn.parentElement!==$("customerSubscriptionStatus").closest(".panel"))$("customerSubscriptionStatus").closest(".panel").appendChild(cancelBtn);
+  [setupOrdersPanel,createPanel,productsPanel,cataloguesPanel].forEach(panel=>{if(panel)panel.classList.add("hidden");});
+  businesses=[];
  }
- $("cancelRenewalBtn").classList.toggle("hidden",!(sub && sub.auto_renew && !sub.cancel_at_period_end && ["active","past_due"].includes(sub.status)));
- $("cancelRenewalBtn").textContent=sub && sub.status==="past_due"?"Stop future automatic charges":"Cancel automatic renewal";
- const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
- if(be) throw be;
- businesses=owned||[];
- const createCataloguePanel=$("customerBusinessForm").closest(".panel");
- if(createCataloguePanel)createCataloguePanel.classList.toggle("hidden",businesses.length>0);
- if(businesses.length>0)$("customerCatalogueInfo").textContent="You have one or more catalogues. Manage your existing catalogue below; each customer account can create one catalogue.";
- const {data:setupOrders,error:setupOrderError}=await db.from("gfs_catalogue_setup_orders").select("business_name,product_count,setup_fee_kobo,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(setupOrderError) throw setupOrderError;
- $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
- $("cancelRenewalBtn").onclick=async()=>{
- if(!confirm("Cancel automatic renewal? Your catalogue stays active until the paid period ends. No future monthly automatic charges will be made."))return;
- $("customerRenewalMsg").textContent="Cancelling automatic renewal…";
- const {data,error}=await db.functions.invoke("gfs-cancel-auto-renewal",{body:{}});
- if(error||!data?.success){$("customerRenewalMsg").textContent=data?.error||error?.message||"Could not cancel renewal. Please try again.";return;}
- $("customerRenewalMsg").textContent="Automatic renewal cancelled. Your paid access remains until "+new Date(data.access_until).toLocaleDateString("en-NG")+".";
- await loadCustomerDashboard();
-};
-$("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
- $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
- document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){alert(error.message);return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
- document.querySelectorAll("[data-customer-edit-business]").forEach(btn=>btn.onclick=()=>editCustomerBusiness(businesses.find(b=>b.id===btn.dataset.customerEditBusiness)));
- document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
- document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
- document.querySelectorAll("[data-customer-publish]").forEach(btn=>btn.onclick=()=>toggleCustomerPublish(btn.dataset.customerPublish,btn.dataset.state==="true"));
- await loadCustomerProducts();
+ cancelBtn.classList.toggle("hidden",!(isActive && sub && sub.auto_renew && !sub.cancel_at_period_end));
+ cancelBtn.textContent=sub && sub.status==="past_due"?"Stop future automatic charges":"Cancel automatic renewal";
+ if(isActive){
+  const {data:setupOrders,error:setupOrderError}=await db.from("gfs_catalogue_setup_orders").select("business_name,product_count,setup_fee_kobo,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(setupOrderError) throw setupOrderError;
+  $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
+  $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
+  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><div class="row"><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("") || '<p class="muted">No catalogue yet. Create your first one above.</p>';
+  document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){alert(error.message);return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
+  document.querySelectorAll("[data-customer-edit-business]").forEach(btn=>btn.onclick=()=>editCustomerBusiness(businesses.find(b=>b.id===btn.dataset.customerEditBusiness)));
+  document.querySelectorAll("[data-customer-preview]").forEach(btn=>btn.onclick=()=>window.open(publicUrl(btn.dataset.customerPreview)+"&preview=1","_blank","noopener"));
+  document.querySelectorAll("[data-customer-copy]").forEach(btn=>btn.onclick=()=>copyText(publicUrl(btn.dataset.customerCopy),btn));
+  document.querySelectorAll("[data-customer-publish]").forEach(btn=>btn.onclick=()=>toggleCustomerPublish(btn.dataset.customerPublish,btn.dataset.state==="true"));
+  await loadCustomerProducts();
+ }
+ cancelBtn.onclick=async()=>{
+  if(!confirm("Cancel automatic renewal? Your catalogue stays active until the paid period ends. No future monthly automatic charges will be made."))return;
+  $("customerRenewalMsg").textContent="Cancelling automatic renewal…";
+  const {data,error}=await db.functions.invoke("gfs-cancel-auto-renewal",{body:{}});
+  if(error||!data?.success){$("customerRenewalMsg").textContent=data?.error||error?.message||"Could not cancel renewal. Please try again.";return;}
+  $("customerRenewalMsg").textContent="Automatic renewal cancelled. Your paid access remains until "+new Date(data.access_until).toLocaleDateString("en-NG")+".";
+  await loadCustomerDashboard();
+ };
 }
 async function editCustomerBusiness(b){
  if(!b)return;
