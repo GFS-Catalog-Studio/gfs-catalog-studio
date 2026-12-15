@@ -869,14 +869,13 @@ function openPhotoViewer(images,index=0){
 }
 function closePhotoViewer(){hide("photoViewer");document.body.style.overflow="";viewerPointers.clear();resetViewerZoom();}
 $("closeViewer").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closePhotoViewer();});
-$("closeViewer").addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();closePhotoViewer();});
 $("photoViewer").addEventListener("click",e=>{if(e.target.id==="photoViewer"||e.target.closest("#closeViewer"))closePhotoViewer();});
 $("prevViewer").onclick=()=>{viewerIndex=(viewerIndex-1+viewerImages.length)%viewerImages.length;showViewerImage();};
 $("nextViewer").onclick=()=>{viewerIndex=(viewerIndex+1)%viewerImages.length;showViewerImage();};
 const viewerImage=$("viewerImage");
 function viewerDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 viewerImage.addEventListener("pointerdown",e=>{
- e.preventDefault();viewerImage.setPointerCapture(e.pointerId);
+ e.preventDefault();
  viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(viewerPointers.size===1){viewerSwipeStart={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY};}
  if(viewerPointers.size===2){
@@ -914,7 +913,7 @@ function finishViewerPointer(e){
 }
 viewerImage.addEventListener("pointerup",finishViewerPointer);
 viewerImage.addEventListener("pointercancel",finishViewerPointer);
-viewerImage.addEventListener("lostpointercapture",finishViewerPointer);
+
 viewerImage.addEventListener("dblclick",e=>{e.preventDefault();viewerScale=viewerScale>1?1:2.5;if(viewerScale===1){viewerX=0;viewerY=0;}applyViewerZoom();});
 viewerImage.addEventListener("wheel",e=>{e.preventDefault();viewerScale=Math.max(1,Math.min(4,viewerScale+(e.deltaY<0?.25:-.25)));if(viewerScale===1){viewerX=0;viewerY=0;}applyViewerZoom();},{passive:false});
 document.addEventListener("keydown",e=>{
