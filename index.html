@@ -86,7 +86,7 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <div class="panel"><h2>Your subscription</h2><p id="customerSubscriptionStatus" class="muted">Checking your subscription…</p><p id="customerCatalogueInfo" class="tiny muted">Your catalogue tools will appear here after your subscription is active.</p>
 <button id="cancelRenewalBtn" class="btn plain hidden" type="button">Cancel automatic renewal</button><p id="customerRenewalMsg" class="msg"></p>
 <form id="customerPaymentForm">
-<div class="notice"><strong>What your ₦2,000 monthly subscription pays for</strong><ul style="margin:8px 0 8px 20px;padding:0"><li>Your own online product catalogue or menu</li><li>A private dashboard to add, edit and remove products</li><li>Product photo uploads and price updates</li><li>A shareable catalogue link for your customers</li><li>WhatsApp ordering access</li><li>Catalogue hosting and ongoing updates while your subscription is active</li></ul><p class="tiny muted" style="margin:0">The subscription is ₦2,000 per month. If you choose automatic renewal, your authorized card will be charged ₦2,000 each month after the selected paid period until you cancel. Optional initial catalogue setup by GFS is charged separately.</p></div>
+<div class="notice"><strong>What your ₦2,000 monthly subscription pays for</strong><ul style="margin:8px 0 8px 20px;padding:0"><li>Two online product catalogues or menus</li><li>Up to 1,000 products in each catalogue</li><li>Up to 3 photos per product (up to 6,000 photos across both catalogues)</li><li>A private dashboard to add, edit and remove products</li><li>Product photo uploads and price updates</li><li>A shareable catalogue link for your customers</li><li>WhatsApp ordering access</li><li>Catalogue hosting and ongoing updates while your subscription is active</li></ul><p class="tiny muted" style="margin:0">The subscription is ₦2,000 per month. If you choose automatic renewal, your authorized card will be charged ₦2,000 each month after the selected paid period until you cancel. Optional initial catalogue setup by GFS is charged separately.</p></div>
 <label>Choose how many months to pay for</label>
 <select id="customerMonths"><option value="1">1 month — ₦2,000</option><option value="2">2 months — ₦4,000</option><option value="3">3 months — ₦6,000</option><option value="4">4 months — ₦8,000</option><option value="5">5 months — ₦10,000</option><option value="6">6 months — ₦12,000</option><option value="7">7 months — ₦14,000</option><option value="8">8 months — ₦16,000</option><option value="9">9 months — ₦18,000</option><option value="10">10 months — ₦20,000</option><option value="11">11 months — ₦22,000</option><option value="12">12 months — ₦24,000</option></select>
 <p class="tiny muted">Prices are charged in Nigerian naira (NGN). Customers outside Nigeria can pay with an eligible international Visa or Mastercard. Their card provider converts the naira charge to their card currency; the final conversion amount depends on their provider.</p>
@@ -108,6 +108,8 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <div class="panel"><h2>Create your catalogue</h2><p class="muted tiny">Create your business page. It stays unpublished until you choose to publish it.</p>
 <form id="customerBusinessForm">
 <label>Business name *</label><input id="customerBusinessName" required placeholder="e.g. Queen Beauty Store">
+<label>Catalogue name *</label><input id="customerCatalogueName" required placeholder="e.g. Women’s Fashion">
+<p class="tiny muted">The catalogue name is what customers see. Create separate catalogues for Women’s Fashion, Men’s Fashion, Shoes, Gadgets, menus and more.</p>
 <label>Catalogue link name *</label><input id="customerBusinessSlug" required placeholder="e.g. queen-beauty">
 <label>WhatsApp number *</label><input id="customerBusinessWhatsapp" required placeholder="2348012345678">
 <label>Catalogue type</label><select id="customerBusinessType"><option value="products">Product catalogue</option><option value="menu">Food menu / services menu</option></select><label>Catalogue colour</label><select id="customerBusinessTheme"><option value="black">Black</option><option value="white">White</option></select>
@@ -150,7 +152,7 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 <div id="businessTab" class="tab-pane">
 <div class="panel"><h2>Create a business catalogue</h2>
 <form id="businessForm">
-<div class="grid"><div><label>Business name *</label><input id="businessName" required placeholder="e.g. Queen Beauty Store"></div><div><label>Catalogue link name *</label><input id="businessSlug" required placeholder="e.g. queen-beauty"></div><div><label>WhatsApp number *</label><input id="businessWhatsapp" required placeholder="2348012345678"></div><div><label>Instagram link</label><input id="businessInstagram" type="url" placeholder="https://instagram.com/yourstore"></div><div><label>What would you like to create? *</label><select id="businessCatalogueType" required><option value="products">Product catalogue</option><option value="menu">Food menu / services menu</option></select><p class="tiny muted">Choose Menu for food vendors, restaurants, caterers and businesses listing services or packages.</p></div></div><label>Catalogue colour</label><select id="businessCatalogueTheme"><option value="black">Black</option><option value="white">White</option></select>
+<div class="grid"><div><label>Business name *</label><input id="businessName" required placeholder="e.g. Queen Beauty Store"></div><div><label>Catalogue name *</label><input id="businessCatalogueName" required placeholder="e.g. Women’s Fashion"></div><div><label>Catalogue link name *</label><input id="businessSlug" required placeholder="e.g. queen-beauty"></div><div><label>WhatsApp number *</label><input id="businessWhatsapp" required placeholder="2348012345678"></div><div><label>Instagram link</label><input id="businessInstagram" type="url" placeholder="https://instagram.com/yourstore"></div><div><label>What would you like to create? *</label><select id="businessCatalogueType" required><option value="products">Product catalogue</option><option value="menu">Food menu / services menu</option></select><p class="tiny muted">Choose Menu for food vendors, restaurants, caterers and businesses listing services or packages.</p></div></div><label>Catalogue colour</label><select id="businessCatalogueTheme"><option value="black">Black</option><option value="white">White</option></select>
 <label>Business description</label><textarea id="businessDescription" placeholder="Introduce this business"></textarea><div class="grid"><div><label>Business location (optional)</label><input id="businessLocation" placeholder="City, area or address"></div><div><label>Delivery timeframe (optional)</label><input id="deliveryTime" placeholder="e.g. Same day, 2–3 working days"></div><div><label>Delivery fee / arrangements (optional)</label><input id="deliveryInfo" placeholder="e.g. Free delivery or customer pays delivery"></div><div><label>Payment terms (optional)</label><input id="paymentTerms" placeholder="e.g. Full payment before dispatch"></div></div>
 <div class="grid"><div class="file-box"><label>Business logo (optional)</label><input id="businessLogo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="file-box"><label>Cover photo (optional)</label><input id="businessCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
 <div class="row" style="margin-top:14px"><button class="btn green" type="submit">Create catalogue</button></div></form><p id="businessMsg" class="msg"></p></div>
@@ -343,7 +345,7 @@ function setupCustomerDashboardLayout(){
  const nav=document.createElement("div");
  nav.className="tabs hidden";
  nav.id="customerNavigation";
- nav.innerHTML='<button class="tab active" type="button" data-customer-tab="overview">Overview</button><button class="tab" type="button" data-customer-tab="products">My Products</button><button class="tab" type="button" data-customer-tab="catalogue">My Catalogues</button><button class="tab" type="button" data-customer-tab="billing">Settings &amp; Billing</button>';
+ nav.innerHTML='<button class="tab active" type="button" data-customer-tab="overview">Overview</button><button class="tab" type="button" data-customer-tab="catalogue">My Catalogues</button><button class="tab" type="button" data-customer-tab="billing">Settings &amp; Billing</button>';
  header.insertAdjacentElement("afterend",nav);
  const panes={overview:document.createElement("div"),products:document.createElement("div"),catalogue:document.createElement("div"),billing:document.createElement("div")};
  Object.entries(panes).forEach(([key,pane])=>{pane.id="customerPane-"+key;pane.dataset.customerPane=key;});
@@ -356,9 +358,9 @@ function setupCustomerDashboardLayout(){
   panes.overview.appendChild(subscriptionPanel);panes.billing.appendChild(billingCard);
  }
  if(setupOrdersPanel)panes.billing.appendChild(setupOrdersPanel);
- if(createPanel)panes.products.appendChild(createPanel);
- if(productsPanel)panes.products.appendChild(productsPanel);
  if(cataloguesPanel)panes.catalogue.appendChild(cataloguesPanel);
+ if(createPanel)panes.catalogue.appendChild(createPanel);
+ if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2);};panes.catalogue.appendChild(productsPanel);}
  Object.values(panes).forEach(pane=>root.appendChild(pane));
  const showCustomerTab=(selected)=>{
   const targetButton=root.querySelector('[data-customer-tab="'+selected+'"]');
@@ -373,17 +375,7 @@ function setupCustomerDashboardLayout(){
   const createLink=event.target.closest("#createCatalogueStart");
   if(!createLink||!root.contains(createLink))return;
   event.preventDefault();
-  const firstBusiness=businesses[0];
-  if(firstBusiness){
-   $("customerProductBusiness").value=firstBusiness.id;
-   await loadCustomerProducts();
-   showCustomerTab("products");
-   $("customerProductForm").scrollIntoView({behavior:"smooth",block:"start"});
-   $("customerProductName").focus({preventScroll:true});
-  }else{
-   showCustomerTab("products");
-   $("customerBusinessForm").scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  const firstBusiness=businesses[0];showCustomerTab("catalogue");if(firstBusiness)await openCustomerCatalogue(firstBusiness.id);else $("customerBusinessForm").scrollIntoView({behavior:"smooth",block:"start"});
  });
  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
  customerDashboardLayoutReady=true;
@@ -401,7 +393,7 @@ async function loadCustomerDashboard(){
  if(isActive){
   const expiry=sub.current_period_end?new Date(sub.current_period_end).toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}):"the end of your paid period";
   $("customerSubscriptionStatus").textContent="Your subscription is active until "+expiry+(sub.cancel_at_period_end?" · Automatic renewal is cancelled; your access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
-  $("customerCatalogueInfo").textContent="Your private catalogue dashboard is active. Create and manage your products, then organise your public catalogue.";
+  $("customerCatalogueInfo").textContent="Your subscription includes 2 catalogues. Each catalogue supports up to 1,000 products and 3 photos per product.";
   if(headerStatus){headerStatus.textContent="ACTIVE";headerStatus.style.background="#16a34a";headerStatus.style.color="#ffffff";headerStatus.style.border="2px solid #16a34a";headerStatus.style.padding="9px 17px";headerStatus.style.fontSize="14px";headerStatus.style.fontWeight="900";headerStatus.style.letterSpacing=".8px";headerStatus.style.boxShadow="none";}
   nav.classList.remove("hidden");
   $("customerWelcomeAction")?.remove();
@@ -425,8 +417,8 @@ async function loadCustomerDashboard(){
    startBtn.textContent=hasCatalogue?"Continue Building My Catalogue":"Create Your Catalogue";
    startBtn.onclick=null;
   }
-  if(createPanel)createPanel.classList.toggle("hidden",hasCatalogue);
-  if(productsPanel)productsPanel.classList.toggle("hidden",!hasCatalogue);
+  if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2);
+  if(productsPanel)productsPanel.classList.add("hidden");
   if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
   if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");
  }else{
@@ -435,7 +427,7 @@ async function loadCustomerDashboard(){
   const welcome=$("customerWelcomeAction")||document.createElement("section");
   welcome.id="customerWelcomeAction";
   welcome.className="panel customer-welcome";
-  welcome.innerHTML='<div class="customer-welcome-kicker">GFS CATALOG STUDIO</div><h2>Welcome to your online catalogue</h2><p class="muted">Give your customers one simple link to browse your products or menu and contact you directly on WhatsApp.</p><div class="customer-welcome-grid"><div><strong>₦2,000 / month</strong><span>or ₦24,000 for 12 months</span></div><div><strong>Your own catalogue</strong><span>Private dashboard, product photos, price updates, hosting and a shareable link.</span></div><div><strong>WhatsApp ordering</strong><span>Customers contact your business directly. No cart or checkout needed.</span></div></div><div class="customer-setup-note"><strong>Want GFS to build it for you?</strong><p>Request our optional setup service during subscription. It costs ₦100 per product, and you can request any quantity.</p></div>';
+  welcome.innerHTML='<div class="customer-welcome-kicker">GFS CATALOG STUDIO</div><h2>Welcome to your online catalogue</h2><p class="muted">Give your customers one simple link to browse your products or menu and contact you directly on WhatsApp.</p><div class="customer-welcome-grid"><div><strong>₦2,000 / month</strong><span>or ₦24,000 for 12 months</span></div><div><strong>Two catalogues included</strong><span>Up to 1,000 products per catalogue and 3 photos per product.</span></div><div><strong>WhatsApp ordering</strong><span>Customers contact your business directly. No cart or checkout needed.</span></div></div><div class="customer-setup-note"><strong>Want GFS to build it for you?</strong><p>Request our optional setup service during subscription. It costs ₦100 per product, and you can request any quantity.</p></div>';
   if(subscriptionPanel&&!welcome.parentElement)subscriptionPanel.parentElement.insertBefore(welcome,subscriptionPanel);
   const graceEnd=sub&&sub.grace_period_ends_at?new Date(sub.grace_period_ends_at):null;
   const graceExpired=!!(sub&&sub.status==="past_due"&&graceEnd&&graceEnd.getTime()<=Date.now());
@@ -478,12 +470,10 @@ async function loadCustomerDashboard(){
   if(setupOrderError)throw setupOrderError;
   $("customerSetupOrders").innerHTML=(setupOrders||[]).map(o=>'<div class="panel"><strong>'+esc(o.business_name)+'</strong><p class="tiny muted">'+Number(o.product_count).toLocaleString("en-NG")+' products · '+money(Number(o.setup_fee_kobo)/100)+' · '+esc(o.status.replaceAll("_"," "))+'</p></div>').join("")||'<p class="muted">No GFS setup requests yet.</p>';
   $("customerProductBusiness").innerHTML='<option value="">Choose a catalogue</option>'+businesses.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
-  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.name)+'</strong><p class="tiny muted">'+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><p class="tiny muted">Your catalogue is saved. Continue adding products or updating its details whenever you are ready.</p><div class="row"><button class="btn green" type="button" data-customer-continue="'+esc(b.id)+'">Continue Building</button><button class="btn plain" type="button" data-customer-edit-business="'+esc(b.id)+'">Edit details</button><button class="btn plain" type="button" data-customer-preview="'+esc(b.slug)+'">Preview</button><button class="btn plain" type="button" data-customer-copy="'+esc(b.slug)+'">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" type="button" data-customer-publish="'+esc(b.id)+'" data-state="'+String(b.is_published)+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join("")||'<p class="muted">No catalogue yet. Create your first one from My Products.</p>';
+  $("customerBusinessList").innerHTML=businesses.map(b=>'<div class="panel"><strong>'+esc(b.catalogue_name||b.name)+'</strong><p class="tiny muted">Business: '+esc(b.name)+'</p><p class="tiny muted">Link: '+esc(b.slug)+' · '+(b.is_published?"Published":"Not published")+'</p><button class="btn green" type="button" data-customer-open="'+esc(b.id)+'">Open catalogue</button></div>').join("")||'<p class="muted">No catalogues yet. Create your first catalogue above.</p>';
   document.querySelectorAll("#customerBusinessList .panel").forEach((panel,i)=>{const b=businesses[i];if(!b)return;const label=document.createElement("label");label.textContent="Catalogue colour";const select=document.createElement("select");select.innerHTML="<option value=\"black\">Black</option><option value=\"white\">White</option>";select.value=b.catalogue_theme||"black";select.onchange=async()=>{const {error}=await db.from("businesses").update({catalogue_theme:select.value,updated_at:new Date().toISOString()}).eq("id",b.id);if(error){console.error("GFS customer catalogue theme update error:",error);alert("We couldn’t update your catalogue colour. Please try again.");return;}b.catalogue_theme=select.value;};panel.insertBefore(label,panel.querySelector(".row"));panel.insertBefore(select,panel.querySelector(".row"));});
-  document.querySelectorAll("[data-customer-continue]").forEach(btn=>btn.onclick=async()=>{
-   const businessId=btn.dataset.customerContinue;
-   $("customerProductBusiness").value=businessId;
-   await loadCustomerProducts();
+  document.querySelectorAll("[data-customer-open]").forEach(btn=>btn.onclick=()=>openCustomerCatalogue(btn.dataset.customerOpen));
+  await loadCustomerProducts();
    showCustomerTab("products");
    $("customerProductForm").scrollIntoView({behavior:"smooth",block:"start"});
    $("customerProductName").focus({preventScroll:true});
@@ -503,15 +493,32 @@ async function loadCustomerDashboard(){
   await loadCustomerDashboard();
  }
 }
+async function openCustomerCatalogue(id){
+ const b=businesses.find(x=>x.id===id);if(!b)return;
+ const panel=$("customerCatalogueWorkspace"),list=$("customerBusinessList")?.closest(".panel"),create=$("customerBusinessForm")?.closest(".panel");
+ if(list)list.classList.add("hidden");if(create)create.classList.add("hidden");panel.classList.remove("hidden");
+ $("customerProductBusiness").innerHTML='<option value="'+esc(b.id)+'">'+esc(b.catalogue_name||b.name)+'</option>';$("customerProductBusiness").value=b.id;
+ let head=$("customerCatalogueWorkspaceHeader");if(!head){head=document.createElement("div");head.id="customerCatalogueWorkspaceHeader";panel.insertBefore(head,panel.firstChild.nextSibling);}
+ head.innerHTML='<div class="panel"><div class="row between"><div><h2>'+esc(b.catalogue_name||b.name)+'</h2><p class="tiny muted">Business: '+esc(b.name)+'</p></div><span class="status">'+(b.is_published?"PUBLISHED":"UNPUBLISHED")+'</span></div><div class="row"><button class="btn plain" id="workspaceEditCatalogue" type="button">Edit catalogue details</button><button class="btn plain" id="workspacePreviewCatalogue" type="button">Preview</button><button class="btn plain" id="workspaceCopyCatalogue" type="button">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" id="workspacePublishCatalogue" type="button">'+(b.is_published?"Unpublish":"Publish")+'</button><button class="btn danger" id="workspaceDeleteCatalogue" type="button">Delete catalogue</button></div></div>';
+ $("workspaceEditCatalogue").onclick=()=>editCustomerBusiness(b);$("workspacePreviewCatalogue").onclick=()=>window.open(publicUrl(b.slug)+"&preview=1","_blank","noopener");$("workspaceCopyCatalogue").onclick=()=>copyText(publicUrl(b.slug),$("workspaceCopyCatalogue"));$("workspacePublishCatalogue").onclick=()=>toggleCustomerPublish(b.id,b.is_published);$("workspaceDeleteCatalogue").onclick=()=>deleteCustomerCatalogue(b.id);
+ await loadCustomerProducts();$("customerProductForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteCustomerCatalogue(id){
+ const b=businesses.find(x=>x.id===id);if(!b||!confirm("Delete this catalogue and all its products permanently?"))return;
+ const {error:pe}=await db.from("products").delete().eq("business_id",id);if(pe){alert("Could not delete catalogue products.");return;}
+ const {error}=await db.from("businesses").delete().eq("id",id);if(error){alert("Could not delete this catalogue.");return;}await loadCustomerDashboard();
+}
 async function editCustomerBusiness(b){
  if(!b)return;
  const name=prompt("Business name:",b.name||"");if(name===null)return;
+ const catalogueName=prompt("Catalogue name:",b.catalogue_name||b.name||"");if(catalogueName===null)return;
  const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
  const whatsapp=prompt("WhatsApp number (include country code):",b.whatsapp_number||"");if(whatsapp===null)return;
  const description=prompt("Business description:",b.description||"");if(description===null)return;
  const cleanName=name.trim(),cleanSlug=slugify(slug),cleanWhatsapp=whatsapp.trim();
  if(!cleanName||!cleanSlug||cleanWhatsapp.length<7){alert("Please enter a business name, a valid catalogue link name, and a WhatsApp number with country code.");return;}
- const {error}=await db.from("businesses").update({name:cleanName,slug:cleanSlug,whatsapp_number:cleanWhatsapp,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
+ const cleanCatalogueName=catalogueName.trim();if(!cleanCatalogueName){alert("Enter a catalogue name.");return;}
+ const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,whatsapp_number:cleanWhatsapp,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
  if(error){console.error("GFS customer business update error:",error);alert("We couldn’t save your business details just now. Please try again.");return;}
  await loadCustomerDashboard();
 }
@@ -526,8 +533,10 @@ $("customerBusinessForm").addEventListener("submit",async e=>{
   const logoFile=$("customerBusinessLogo").files[0],coverFile=$("customerBusinessCover").files[0];
   const logoUrl=logoFile?await uploadSingleImage(logoFile,"business-logos"):null;
   const coverUrl=coverFile?await uploadSingleImage(coverFile,"business-covers"):null;
-  const payload={owner_id:currentUser.id,name:$("customerBusinessName").value.trim(),slug:slugify($("customerBusinessSlug").value),whatsapp_number:$("customerBusinessWhatsapp").value.trim(),catalogue_type:$("customerBusinessType").value,catalogue_theme:$("customerBusinessTheme").value,description:$("customerBusinessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,is_published:false};
+  const payload={owner_id:currentUser.id,name:$("customerBusinessName").value.trim(),catalogue_name:$("customerCatalogueName").value.trim(),slug:slugify($("customerBusinessSlug").value),whatsapp_number:$("customerBusinessWhatsapp").value.trim(),catalogue_type:$("customerBusinessType").value,catalogue_theme:$("customerBusinessTheme").value,description:$("customerBusinessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,is_published:false};
+  if(!payload.catalogue_name)throw new Error("Enter a catalogue name.");
   if(!payload.slug)throw new Error("Enter a catalogue link name.");
+  if(businesses.length>=2)throw new Error("Your subscription includes two catalogues. Additional catalogue slots cost ₦1,000 each.");
   const {error}=await db.from("businesses").insert(payload);if(error)throw error;
   e.target.reset();msg("customerBusinessMsg","Catalogue created. It is private until you publish it.");await loadCustomerDashboard();
  }catch(err){
@@ -683,7 +692,8 @@ $("businessForm").addEventListener("submit",async e=>{
   const logoFile=$("businessLogo").files[0],coverFile=$("businessCover").files[0];
   const logoUrl=logoFile?await uploadSingleImage(logoFile,"business-logos"):null;
   const coverUrl=coverFile?await uploadSingleImage(coverFile,"business-covers"):null;
-  const payload={owner_id:currentUser.id,name:$("businessName").value.trim(),slug:slugify($("businessSlug").value),whatsapp_number:$("businessWhatsapp").value.trim(),catalogue_type:$("businessCatalogueType").value||"products",catalogue_theme:$("businessCatalogueTheme").value||"black",instagram_url:$("businessInstagram").value.trim()||null,description:$("businessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,business_location:$("businessLocation").value.trim()||null,delivery_time:$("deliveryTime").value.trim()||null,delivery_info:$("deliveryInfo").value.trim()||null,payment_terms:$("paymentTerms").value.trim()||null,is_published:false};
+  const payload={owner_id:currentUser.id,name:$("businessName").value.trim(),catalogue_name:$("businessCatalogueName").value.trim(),slug:slugify($("businessSlug").value),whatsapp_number:$("businessWhatsapp").value.trim(),catalogue_type:$("businessCatalogueType").value||"products",catalogue_theme:$("businessCatalogueTheme").value||"black",instagram_url:$("businessInstagram").value.trim()||null,description:$("businessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,business_location:$("businessLocation").value.trim()||null,delivery_time:$("deliveryTime").value.trim()||null,delivery_info:$("deliveryInfo").value.trim()||null,payment_terms:$("paymentTerms").value.trim()||null,is_published:false};
+  if(!payload.catalogue_name)throw new Error("Enter a catalogue name.");
   const {error}=await db.from("businesses").insert(payload);if(error)throw error;
   msg("businessMsg","Catalogue created successfully.");e.target.reset();await loadBusinesses();
  }catch(err){msg("businessMsg",err.message||"Could not create catalogue.",true);}
