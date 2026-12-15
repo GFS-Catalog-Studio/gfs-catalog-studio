@@ -239,7 +239,7 @@ const slugify=s=>String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").r
 const publicUrl=slug=>location.origin+location.pathname+"?store="+encodeURIComponent(slug);
 const productUrl=(slug,code)=>publicUrl(slug)+"&product="+encodeURIComponent(String(code||"").toUpperCase());
 const waUrl=(number,text)=>{let phone=String(number||"").replace(/\D/g,"");if(phone.startsWith("0"))phone="234"+phone.slice(1);else if(phone.length===10)phone="234"+phone;return "whatsapp://send?phone="+phone+"&text="+encodeURIComponent(text);};
-let db=null,currentUser=null,profile=null,businesses=[],workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
+let db=null,currentUser=null,profile=null,businesses=[],customerExtraCatalogueSlots=0,workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
 function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
 function customerError(id,context,err,fallback){
@@ -358,9 +358,13 @@ function setupCustomerDashboardLayout(){
   panes.overview.appendChild(subscriptionPanel);panes.billing.appendChild(billingCard);
  }
  if(setupOrdersPanel)panes.billing.appendChild(setupOrdersPanel);
- if(cataloguesPanel)panes.catalogue.appendChild(cataloguesPanel);
+ if(cataloguesPanel){
+  const extraPanel=document.createElement("div");extraPanel.id="customerExtraCataloguePanel";extraPanel.className="panel";
+  extraPanel.innerHTML='<h2>Need more catalogues?</h2><p class="tiny muted">Your subscription includes 2 catalogues. Buy extra catalogue slots for ₦1,000 each, up to 3 additional catalogues.</p><label for="customerExtraCatalogueQuantity">Choose extra catalogue slots</label><select id="customerExtraCatalogueQuantity"><option value="1">1 extra catalogue — ₦1,000</option><option value="2">2 extra catalogues — ₦2,000</option><option value="3">3 extra catalogues — ₦3,000</option></select><p id="customerExtraCatalogueBalance" class="tiny muted"></p><button id="customerBuyExtraCatalogues" class="btn green" type="button">Buy extra catalogue slot</button><p id="customerExtraCatalogueMsg" class="msg"></p>';
+  panes.catalogue.appendChild(extraPanel);panes.catalogue.appendChild(cataloguesPanel);
+ }
  if(createPanel)panes.catalogue.appendChild(createPanel);
- if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2);};panes.catalogue.appendChild(productsPanel);}
+ if(productsPanel){productsPanel.id="customerCatalogueWorkspace";productsPanel.classList.add("hidden");const back=document.createElement("button");back.type="button";back.className="btn plain";back.textContent="← Back to My Catalogues";back.id="customerCatalogueBack";productsPanel.insertBefore(back,productsPanel.firstChild);back.onclick=()=>{productsPanel.classList.add("hidden");if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2+customerExtraCatalogueSlots);};panes.catalogue.appendChild(productsPanel);}
  Object.values(panes).forEach(pane=>root.appendChild(pane));
  const showCustomerTab=(selected)=>{
   const targetButton=root.querySelector('[data-customer-tab="'+selected+'"]');
@@ -410,14 +414,19 @@ async function loadCustomerDashboard(){
   if(!welcome.parentElement)panes.overview.appendChild(welcome);
   const {data:owned,error:be}=await db.from("businesses").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
   if(be)throw be;
+  const {data:extraSlots,error:extraSlotsError}=await db.rpc("gfs_my_extra_catalogue_slots");
+  if(extraSlotsError)throw extraSlotsError;
+  customerExtraCatalogueSlots=Number(extraSlots||0);
   businesses=owned||[];
+  const extraBalance=$("customerExtraCatalogueBalance");
+  if(extraBalance)extraBalance.textContent="You currently have "+customerExtraCatalogueSlots+" paid extra slot(s). "+Math.max(0,3-customerExtraCatalogueSlots)+" more can be purchased.";
   const hasCatalogue=businesses.length>0;
   const startBtn=$("createCatalogueStart");
   if(startBtn){
    startBtn.textContent=hasCatalogue?"Continue Building My Catalogue":"Create Your Catalogue";
    startBtn.onclick=null;
   }
-  if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2);
+  if(createPanel)createPanel.classList.toggle("hidden",businesses.length>=2+customerExtraCatalogueSlots);
   if(productsPanel)productsPanel.classList.add("hidden");
   if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
   if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");
@@ -527,7 +536,7 @@ $("customerBusinessForm").addEventListener("submit",async e=>{
   const payload={owner_id:currentUser.id,name:$("customerBusinessName").value.trim(),catalogue_name:$("customerCatalogueName").value.trim(),slug:slugify($("customerBusinessSlug").value),whatsapp_number:$("customerBusinessWhatsapp").value.trim(),catalogue_type:$("customerBusinessType").value,catalogue_theme:$("customerBusinessTheme").value,description:$("customerBusinessDescription").value.trim()||null,logo_url:logoUrl,cover_url:coverUrl,is_published:false};
   if(!payload.catalogue_name)throw new Error("Enter a catalogue name.");
   if(!payload.slug)throw new Error("Enter a catalogue link name.");
-  if(businesses.length>=2)throw new Error("Your subscription includes two catalogues. Additional catalogue slots cost ₦1,000 each.");
+  if(businesses.length>=2+customerExtraCatalogueSlots)throw new Error("You have used all your catalogue slots. Purchase an extra catalogue slot to create another catalogue.");
   const {error}=await db.from("businesses").insert(payload);if(error)throw error;
   e.target.reset();msg("customerBusinessMsg","Catalogue created. It is private until you publish it.");await loadCustomerDashboard();
  }catch(err){
@@ -559,6 +568,14 @@ async function loadCustomerProducts(){
  document.querySelectorAll("[data-customer-delete-product]").forEach(btn=>btn.onclick=()=>deleteCustomerProduct(btn.dataset.customerDeleteProduct,bid));
 }
 $("customerProductBusiness").addEventListener("change",loadCustomerProducts);
+$("customerBuyExtraCatalogues").addEventListener("click",async()=>{
+ const quantity=Number($("customerExtraCatalogueQuantity").value||1);
+ if(!Number.isInteger(quantity)||quantity<1||quantity>3||customerExtraCatalogueSlots+quantity>3){msg("customerExtraCatalogueMsg","You can purchase up to three extra catalogue slots in total.",true);return;}
+ msg("customerExtraCatalogueMsg","Preparing secure Paystack checkout…");
+ const {data,error}=await db.functions.invoke("gfs-initialize-extra-catalogues",{body:{quantity}});
+ if(error||!data?.authorization_url){console.error("GFS extra catalogue checkout error:",error||data);msg("customerExtraCatalogueMsg",data?.error||"We couldn’t start payment. Please try again.",true);return;}
+ location.href=data.authorization_url;
+});
 function updateCustomerPaymentTotal(){
  const months=Number($("customerMonths").value||1);
  const setupOn=$("customerSetupEnabled").checked;
@@ -593,6 +610,16 @@ $("customerPaymentForm").addEventListener("submit",async e=>{
  location.href=data.authorization_url;
 });
 async function handlePaymentReturn(params){
+ if(params.get("payment")==="extra_catalogue_success"){
+  const reference=params.get("reference");
+  if(!reference){msg("customerExtraCatalogueMsg","Payment reference is missing. Please contact GFS support.",true);return;}
+  msg("customerExtraCatalogueMsg","Confirming your extra catalogue payment securely…");
+  const {data,error}=await db.functions.invoke("gfs-verify-extra-catalogues",{body:{reference}});
+  if(error||!data?.success){console.error("GFS extra catalogue verification error:",error||data);msg("customerExtraCatalogueMsg","We haven’t confirmed this payment yet. If you were charged, do not pay again. Please refresh shortly or contact GFS support.",true);return;}
+  history.replaceState({},document.title,location.pathname);
+  msg("customerExtraCatalogueMsg","Payment confirmed! Your extra catalogue slot is now available.");
+  await loadCustomerDashboard();return;
+ }
  if(params.get("payment")!=="success")return;
  const reference=params.get("reference");
  if(!reference){msg("customerPaymentMsg","Payment reference is missing. Please contact GFS support.",true);return;}
