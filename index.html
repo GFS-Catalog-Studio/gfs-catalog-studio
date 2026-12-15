@@ -502,10 +502,14 @@ $("customerBusinessForm").addEventListener("submit",async e=>{
  }
 });
 $("customerProductForm").addEventListener("submit",async e=>{
- e.preventDefault();msg("customerProductMsg","Uploading product photos…");
+ e.preventDefault();msg("customerProductMsg","Checking catalogue capacity…");
  try{
   const bid=$("customerProductBusiness").value;
   if(!businesses.some(b=>b.id===bid))throw new Error("Choose one of your catalogues.");
+  const {count:productCount,error:countError}=await db.from("products").select("id",{count:"exact",head:true}).eq("business_id",bid);
+  if(countError)throw countError;
+  if(productCount>=1000)throw new Error("This catalogue has reached its limit of 1,000 products. Delete a product before adding another.");
+  msg("customerProductMsg","Uploading product photos…");
   const urls=await uploadProductImages(bid,["customerProductImage1","customerProductImage2","customerProductImage3"]);
   const payload=productPayload(bid,$("customerProductName").value,"",$("customerProductPrice").value,$("customerProductDescription").value,urls,"",$("customerProductCategory").value,$("customerProductSizes").value);
   const {error}=await db.from("products").insert(payload);if(error)throw error;
@@ -517,7 +521,9 @@ async function loadCustomerProducts(){
  if(!bid){$("customerProductsList").innerHTML='<p class="muted">Choose a catalogue above to view its products.</p>';return;}
  const {data,error}=await db.from("products").select("*").eq("business_id",bid).order("created_at",{ascending:false});
  if(error){console.error("GFS customer product list error:",error);$("customerProductsList").textContent="We couldn’t load your products just now. Please refresh and try again.";return;}
- $("customerProductsList").innerHTML=(data||[]).map(p=>{const imgs=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);return '<div class="panel"><div class="thumb-row">'+imgs.map((src,i)=>'<img class="thumb" data-open-image data-images="'+esc(JSON.stringify(imgs))+'" data-image-index="'+i+'" src="'+esc(src)+'" alt="'+esc(p.name)+' photo '+(i+1)+'">').join("")+'</div><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button><button class="btn danger" data-customer-delete-product="'+esc(p.id)+'" type="button">Delete</button></div></div>'}).join("")||'<p class="muted">No products added to this catalogue yet.</p>';
+ const productRows=data||[];
+ const remaining=Math.max(0,1000-productRows.length);
+ $("customerProductsList").innerHTML='<div class="notice"><strong>'+productRows.length.toLocaleString("en-NG")+' of 1,000 products used</strong><p class="tiny muted" style="margin:4px 0 0">'+(remaining?remaining.toLocaleString("en-NG")+' product slot(s) remaining. Each product can have up to three photos.':'This catalogue has reached its 1,000-product limit. Each product can have up to three photos.')+'</p></div>'+(productRows.map(p=>{const imgs=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);return '<div class="panel"><div class="thumb-row">'+imgs.map((src,i)=>'<img class="thumb" data-open-image data-images="'+esc(JSON.stringify(imgs))+'" data-image-index="'+i+'" src="'+esc(src)+'" alt="'+esc(p.name)+' photo '+(i+1)+'">').join("")+'</div><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button><button class="btn danger" data-customer-delete-product="'+esc(p.id)+'" type="button">Delete</button></div></div>'}).join("")||'<p class="muted">No products added to this catalogue yet.</p>');
  document.querySelectorAll("[data-customer-edit-product]").forEach(btn=>btn.onclick=()=>editProduct(data.find(p=>p.id===btn.dataset.customerEditProduct)));
  document.querySelectorAll("[data-customer-active-product]").forEach(btn=>btn.onclick=()=>toggleProduct(btn.dataset.customerActiveProduct,btn.dataset.state==="true"));
  document.querySelectorAll("[data-customer-delete-product]").forEach(btn=>btn.onclick=()=>deleteCustomerProduct(btn.dataset.customerDeleteProduct,bid));
