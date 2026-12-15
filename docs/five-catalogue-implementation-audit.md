@@ -93,3 +93,18 @@ Important limitations still outstanding:
 - No Supabase production schema, Edge Function, Paystack mode, or Cloudflare production deployment was changed.
 
 Next safe step: create a temporary Supabase development branch, apply the reviewed migration there, implement and test the extra-slot billing lifecycle, then deploy the complete customer experience to a preview URL before production rollout.
+
+
+## 15 December 2026 — free-path verification
+
+The latest development-branch `index.html` was checked again after the dashboard pass:
+
+- The embedded JavaScript passes a syntax parse check.
+- No duplicate static HTML IDs were found.
+- The catalogue creation form, catalogue list, product form, three product-photo inputs, five-slot display, and owner-preview edit/hide/delete controls are present.
+- Extra-catalogue billing UI is not present yet.
+- These are static code checks only. No browser session, authenticated customer workflow, database enforcement, or payment transaction has been tested.
+
+A phone-friendly manual QA checklist has been added at `docs/five-catalogue-manual-test-checklist.md`. It separates checks that can be performed in a test account from database/payment release blockers.
+
+The next free-path work remains frontend review and refinement on this feature branch. Do not merge or deploy this branch as a finished five-catalogue/payment release. The exact product-cap definition must be confirmed before enforcement is implemented; the five-slot guard also still needs trusted database-side enforcement.
