@@ -5,6 +5,23 @@
 :root{--ink:#172033;--muted:#667085;--line:#e7eaf0;--bg:#f6f7fb;--green:#128c4a;--pink:#f7d7e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}button{font:inherit;cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:#111827;color:white;padding:24px 16px;position:sticky;top:0;height:100vh}.brand{font-weight:900;font-size:19px;line-height:1.2;margin:4px 10px 5px}.side small{color:#b8c0ce;margin:0 10px;display:block}.nav{margin-top:30px;display:grid;gap:7px}.nav button{border:0;background:transparent;color:#d6dbe5;text-align:left;padding:12px;border-radius:9px;font-weight:700}.nav button.active,.nav button:hover{background:#293548;color:white}.main{padding:28px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.top h1{font-size:27px;margin:0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px}.card span{font-size:13px;color:var(--muted)}.metric{font-size:27px;font-weight:900;margin-top:8px}.panel{margin-top:17px}.panel h2{font-size:18px;margin:0 0 13px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #d3d8e2;border-radius:10px}.table{width:100%;border-collapse:collapse}.table td,.table th{text-align:left;padding:11px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-size:12px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f4dfad;border-radius:10px;padding:12px;margin:12px 0;color:#72510c}.ok{background:#effaf3;border-color:#ccebd7;color:#17643a}.auth{max-width:440px;margin:10vh auto;background:white;padding:25px;border:1px solid var(--line);border-radius:14px}.auth input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;margin:7px 0 14px}.green{background:var(--green);color:white;border:0}.section{display:none}.section.active{display:block}.link{color:var(--green);word-break:break-all}
 @media(max-width:850px){.app{grid-template-columns:1fr}.side{height:auto;position:static;padding:15px}.nav{display:flex;overflow-x:auto;margin-top:14px}.nav button{white-space:nowrap;padding:10px}.main{padding:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:22px}}
 @media(max-width:420px){.metric{font-size:22px}.card{padding:13px}}
+
+/* Owner dashboard: high contrast everywhere, including tables, empty states and auth. */
+:root{--ink:#fff;--muted:#fff;--line:#555;--bg:#080808}
+html,body{background:#080808!important;color:#fff!important}
+body :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#fff!important;opacity:1!important}
+.side{background:#000!important;color:#fff!important;border-right:1px solid #555}
+.side small,.nav button{color:#fff!important;opacity:1!important}
+.nav button.active,.nav button:hover{background:#333!important;color:#fff!important}
+.main .card,.main .panel,.auth{background:#111!important;color:#fff!important;border-color:#555!important}
+.table td,.table th{color:#fff!important;border-color:#555!important}
+.btn{background:#222!important;color:#fff!important;border-color:#777!important;opacity:1!important}
+.btn.green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+input,textarea,select{background:#171717!important;color:#fff!important;border-color:#777!important}
+input::placeholder{color:#eee!important;opacity:1!important}
+.notice,.empty{background:#171717!important;color:#fff!important;border-color:#777!important}
+a,.link{color:#fff!important;text-decoration:underline}
+
 </style></head><body>
 <div id="auth" class="auth"><h1>GFS Owner sign in</h1><p class="muted">Sign in with your existing GFS owner account.</p><form id="login"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button class="btn green" type="submit">Sign in</button><p id="authMsg" class="muted"></p></form><p><a href="/" class="link">Back to GFS Catalog Studio</a></p></div>
 <div id="app" class="app hidden"><aside class="side"><div class="brand">GFS CATALOG STUDIO</div><small>Owner workspace</small><nav class="nav">
