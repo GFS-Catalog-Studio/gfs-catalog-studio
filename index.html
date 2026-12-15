@@ -79,10 +79,11 @@ body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fa
 </section>
 <section id="customer" class="hidden">
 <div class="row between"><div><h1>Customer dashboard</h1><p class="muted">Manage your GFS Catalog Studio subscription and catalogue.</p></div><span id="customerAccountStatus" class="status">CUSTOMER</span></div>
+<div id="customerPaywall" class="panel hidden"><h1>Welcome to GFS Catalog Studio</h1><p class="muted">Create your professional online product catalogue, making it easy for customers to browse and order.</p><div class="notice"><h2>Everything you need for your online catalogue</h2><ul><li>Your own shareable online product catalogue or menu</li><li>A private dashboard to manage your catalogue</li><li>Add, edit, remove products and update prices</li><li>Upload up to three pictures per product</li><li>WhatsApp ordering for your customers</li><li>Manage up to five catalogues under your subscription</li></ul></div><h2>₦2,000 per month</h2><p class="muted">Choose to pay for 1, 2, 3, 6 or 12 months. Your subscription begins after successful payment. Automatic renewal is available with an eligible card authorization.</p><div class="notice"><h2>Want GFS to create your catalogue for you?</h2><p>Our optional setup service is ₦100 per product:</p><ul><li>100 products — ₦10,000</li><li>200 products — ₦20,000</li><li>300 products — ₦30,000</li><li>400 products — ₦40,000</li><li>500 products — ₦50,000</li></ul><p class="tiny muted">Need more than 500 products? Larger quantities are available at ₦100 per product.</p></div><div id="customerPaywallPayment"></div></div>
 <div class="panel"><h2>Your subscription</h2><p id="customerSubscriptionStatus" class="muted">Checking your subscription…</p><p id="customerCatalogueInfo" class="tiny muted">Your catalogue tools will appear here after your subscription is active.</p>
 <button id="cancelRenewalBtn" class="btn plain hidden" type="button">Cancel automatic renewal</button><p id="customerRenewalMsg" class="msg"></p>
 <form id="customerPaymentForm">
-<div class="notice"><strong>What your ₦2,000 monthly subscription pays for</strong><ul style="margin:8px 0 8px 20px;padding:0"><li>Your own online product catalogue or menu</li><li>A private dashboard to add, edit and remove products</li><li>Product photo uploads and price updates</li><li>A shareable catalogue link for your customers</li><li>WhatsApp ordering access</li><li>Catalogue hosting and ongoing updates while your subscription is active</li></ul><p class="tiny muted" style="margin:0">The subscription is ₦2,000 per month. If you choose automatic renewal, your authorized card will be charged ₦2,000 each month after the selected paid period until you cancel. Optional initial catalogue setup by GFS is charged separately.</p></div>
+<div class="notice"><strong>What your ₦2,000 monthly subscription pays for</strong><ul style="margin:8px 0 8px 20px;padding:0"><li>Your own online product catalogue or menu</li><li>A private dashboard to add, edit and remove products</li><li>Product photo uploads and price updates</li><li>A shareable catalogue link for your customers</li><li>WhatsApp ordering access</li></ul><p class="tiny muted" style="margin:0">The subscription is ₦2,000 per month. If you choose automatic renewal, your authorized card will be charged ₦2,000 each month after the selected paid period until you cancel. Optional catalogue setup by GFS is charged separately.</p></div>
 <label>Choose how many months to pay for</label>
 <select id="customerMonths"><option value="1">1 month — ₦2,000</option><option value="2">2 months — ₦4,000</option><option value="3">3 months — ₦6,000</option><option value="6">6 months — ₦12,000</option><option value="12">12 months — ₦24,000</option></select>
 <p class="tiny muted">Prices are charged in Nigerian naira (NGN). Customers outside Nigeria can pay with an eligible international Visa or Mastercard. Their card provider converts the naira charge to their card currency; the final conversion amount depends on their provider.</p>
@@ -374,7 +375,7 @@ async function loadCustomerDashboard(){
  const isActive=!!(sub&&sub.status==="active");
  const nav=$("customerNavigation");
  const panes={overview:$("customerPane-overview"),products:$("customerPane-products"),catalogue:$("customerPane-catalogue"),billing:$("customerPane-billing")};
- const billingCard=$("customerBillingCard"),paymentForm=$("customerPaymentForm"),paymentMsg=$("customerPaymentMsg"),renewalMsg=$("customerRenewalMsg"),cancelBtn=$("cancelRenewalBtn");
+ const billingCard=$("customerBillingCard"),paymentForm=$("customerPaymentForm"),paymentMsg=$("customerPaymentMsg"),renewalMsg=$("customerRenewalMsg"),cancelBtn=$("cancelRenewalBtn"),paywall=$("customerPaywall"),paywallPayment=$("customerPaywallPayment");
  const setupOrdersPanel=$("customerSetupOrders")?.closest(".panel"),createPanel=$("customerBusinessForm")?.closest(".panel"),productsPanel=$("customerProductForm")?.closest(".panel"),cataloguesPanel=$("customerBusinessList")?.closest(".panel");
  const headerStatus=$("customerAccountStatus");
  if(isActive){
@@ -423,7 +424,7 @@ async function loadCustomerDashboard(){
    $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
   }
   if(headerStatus){headerStatus.textContent=accountLabel;headerStatus.style.background=accountBg;headerStatus.style.color=accountColor;headerStatus.style.border="1px solid "+accountBorder;headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
-  nav.classList.remove("hidden");Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
+  nav.classList.add("hidden");Object.values(panes).forEach(pane=>pane.classList.add("hidden"));paywall?.classList.remove("hidden");
   $("customerWelcomeAction")?.remove();
   // Keep Billing accessible even when a subscription is due or expired, so customers can renew themselves.
   if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
