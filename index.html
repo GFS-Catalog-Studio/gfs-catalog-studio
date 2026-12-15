@@ -385,9 +385,26 @@ async function loadCustomerDashboard(){
   if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
   if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");
  }else{
-  $("customerSubscriptionStatus").textContent=sub&&sub.status==="past_due"?"Your payment needs attention. "+(sub.grace_period_ends_at?"Your grace period ends "+new Date(sub.grace_period_ends_at).toLocaleDateString("en-NG")+".":"Please renew to restore catalogue access."):"No active subscription yet. Choose a subscription plan below to activate your catalogue service.";
-  $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
-  if(headerStatus){headerStatus.textContent="CUSTOMER";headerStatus.removeAttribute("style");}
+  const graceEnd=sub&&sub.grace_period_ends_at?new Date(sub.grace_period_ends_at):null;
+  const graceExpired=!!(sub&&sub.status==="past_due"&&graceEnd&&graceEnd.getTime()<=Date.now());
+  const isExpired=!!(sub&&(graceExpired||["expired","cancelled","canceled","inactive"].includes(String(sub.status||"").toLowerCase())));
+  const isPaymentDue=!!(sub&&sub.status==="past_due"&&!graceExpired);
+  let accountLabel="NOT ACTIVE",accountBg="#f3f4f6",accountColor="#475467",accountBorder="#d0d5dd";
+  if(isPaymentDue){accountLabel="PAYMENT DUE";accountBg="#fff7ed";accountColor="#9a3412";accountBorder="#fdba74";}
+  else if(isExpired){accountLabel="EXPIRED";accountBg="#fef2f2";accountColor="#b42318";accountBorder="#fca5a5";}
+  else if(sub){accountLabel="RENEWAL REQUIRED";accountBg="#fff7ed";accountColor="#9a3412";accountBorder="#fdba74";}
+  if(isPaymentDue){
+   const deadline=graceEnd?graceEnd.toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}):"the end of your 7-day grace period";
+   $("customerSubscriptionStatus").textContent="Payment is due. Your 7-day grace period ends "+deadline+". Please renew now to avoid interruption. Your catalogue tools are temporarily locked until payment is confirmed.";
+   $("customerCatalogueInfo").textContent="Your subscription needs renewal. Complete payment below to restore your catalogue dashboard.";
+  }else if(isExpired){
+   $("customerSubscriptionStatus").textContent="Your subscription has expired and your 7-day grace period has ended. Renew below to restore access to your catalogue and product tools.";
+   $("customerCatalogueInfo").textContent="Your catalogue tools are locked because your subscription has expired. Your catalogue access will be restored after successful renewal.";
+  }else{
+   $("customerSubscriptionStatus").textContent="No active subscription yet. Choose a subscription plan below to activate your catalogue service.";
+   $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
+  }
+  if(headerStatus){headerStatus.textContent=accountLabel;headerStatus.style.background=accountBg;headerStatus.style.color=accountColor;headerStatus.style.border="1px solid "+accountBorder;headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
   nav.classList.add("hidden");Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
   $("customerWelcomeAction")?.remove();
   const subscriptionBox=$("customerSubscriptionStatus").closest(".panel");
