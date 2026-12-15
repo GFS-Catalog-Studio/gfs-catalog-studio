@@ -236,6 +236,10 @@ const waUrl=(number,text)=>"https://wa.me/"+String(number||"").replace(/\D/g,"")
 let db=null,currentUser=null,profile=null,businesses=[],workers=[],workerJobs=[],catalogueProducts=[],catalogueBusiness=null,catalogueSlug="",cataloguePage=0;
 
 function msg(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#b42318":"#667085";}
+function customerError(id,context,err,fallback){
+ console.error("GFS customer issue ("+context+"):",err);
+ msg(id,fallback||"Something went wrong. Please try again. If the problem continues, contact GFS support.",true);
+}
 function hideMain(){["login","register","forgotPassword","resetPassword","customer","owner","worker","catalogue","setup"].forEach(hide);}
 function setTab(tabId){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tabId));
@@ -266,12 +270,12 @@ async function start(){
   else if(p.role==="worker"){show("worker");await loadWorkerDashboard();}
   else if(p.role==="customer"){show("customer");await loadCustomerDashboard();await handlePaymentReturn(params);}
   else throw new Error("This account does not have a valid role.");
- }catch(e){hide("loading");hideMain();show("setup");$("setupMsg").textContent=e.message||"Could not start the app.";}
+ }catch(e){console.error("GFS app startup error:",e);hide("loading");hideMain();show("setup");$("setupMsg").textContent="We’re having trouble opening GFS Catalog Studio right now. Please refresh the page. If the problem continues, contact GFS support."}
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("loginMsg","Signing in…");
  const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){msg("loginMsg",error.message,true);return;}location.href=location.pathname;
+ if(error){console.error("GFS sign-in error:",error);msg("loginMsg","We couldn’t sign you in. Please check your email and password, then try again.",true);return;}location.href=location.pathname;
 });
 $("showRegister").onclick=()=>{hide("login");show("register");};
 $("showForgotPassword").onclick=e=>{e.preventDefault();$("forgotEmail").value=$("email").value.trim();hide("login");show("forgotPassword");};
@@ -280,7 +284,7 @@ $("forgotPasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("forgotPasswordMsg","Sending reset link…");
  const email=$("forgotEmail").value.trim();
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?reset=1"});
- if(error){msg("forgotPasswordMsg",error.message,true);return;}
+ if(error){console.error("GFS password reset request error:",error);msg("forgotPasswordMsg","We couldn’t send the reset link just now. Please check your email address and try again.",true);return;}
  msg("forgotPasswordMsg","If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
 });
 $("resetPasswordForm").addEventListener("submit",async e=>{
@@ -290,7 +294,7 @@ $("resetPasswordForm").addEventListener("submit",async e=>{
  if(password!==confirm){msg("resetPasswordMsg","The passwords do not match. Please try again.",true);return;}
  msg("resetPasswordMsg","Updating your password…");
  const {error}=await db.auth.updateUser({password});
- if(error){msg("resetPasswordMsg",error.message,true);return;}
+ if(error){console.error("GFS password update error:",error);msg("resetPasswordMsg","We couldn’t update your password just now. Please try again.",true);return;}
  await db.auth.signOut();
  history.replaceState({},document.title,location.pathname);
  $("loginMsg").textContent="Your password has been updated. You can now sign in.";
@@ -304,7 +308,7 @@ $("registerForm").addEventListener("submit",async e=>{
   password:$("registerPassword").value,
   options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"}}
  });
- if(error){msg("registerMsg",error.message,true);return;}
+ if(error){console.error("GFS registration error:",error);msg("registerMsg","We couldn’t create your account just now. Please check your details and try again.",true);return;}
  if(data.session){location.href=location.pathname;return;}
  msg("registerMsg","Account created. Check your email for the confirmation link, then return here and sign in.");
 });
@@ -449,7 +453,7 @@ async function loadCustomerDashboard(){
   if(!confirm("Cancel automatic renewal? Your catalogue stays active until the paid period ends. No future monthly automatic charges will be made."))return;
   $("customerRenewalMsg").textContent="Cancelling automatic renewal…";
   const {data,error}=await db.functions.invoke("gfs-cancel-auto-renewal",{body:{}});
-  if(error||!data?.success){$("customerRenewalMsg").textContent=data?.error||error?.message||"Could not cancel renewal. Please try again.";return;}
+  if(error||!data?.success){console.error("GFS renewal cancellation error:",error||data);$("customerRenewalMsg").textContent="We couldn’t update your renewal settings just now. Please try again or contact GFS support.";return;}
   $("customerRenewalMsg").textContent="Automatic renewal cancelled. Your paid access remains until "+new Date(data.access_until).toLocaleDateString("en-NG")+".";
   await loadCustomerDashboard();
  }
@@ -463,7 +467,7 @@ async function editCustomerBusiness(b){
  const cleanName=name.trim(),cleanSlug=slugify(slug),cleanWhatsapp=whatsapp.trim();
  if(!cleanName||!cleanSlug||cleanWhatsapp.length<7){alert("Please enter a business name, a valid catalogue link name, and a WhatsApp number with country code.");return;}
  const {error}=await db.from("businesses").update({name:cleanName,slug:cleanSlug,whatsapp_number:cleanWhatsapp,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
- if(error){alert(error.message||"Could not update business details.");return;}
+ if(error){console.error("GFS customer business update error:",error);alert("We couldn’t save your business details just now. Please try again.");return;}
  await loadCustomerDashboard();
 }
 async function toggleCustomerPublish(id,published){
@@ -497,13 +501,13 @@ $("customerProductForm").addEventListener("submit",async e=>{
   const payload=productPayload(bid,$("customerProductName").value,"",$("customerProductPrice").value,$("customerProductDescription").value,urls,"",$("customerProductCategory").value,$("customerProductSizes").value);
   const {error}=await db.from("products").insert(payload);if(error)throw error;
   e.target.reset();msg("customerProductMsg","Product added. Its GFS product code is assigned automatically.");await loadCustomerProducts();
- }catch(err){msg("customerProductMsg",err.message||"Could not add product.",true);}
+ }catch(err){customerError("customerProductMsg","add product",err,"We couldn’t add this product just now. Please check the details and photos, then try again.");}
 });
 async function loadCustomerProducts(){
  const bid=$("customerProductBusiness").value;
  if(!bid){$("customerProductsList").innerHTML='<p class="muted">Choose a catalogue above to view its products.</p>';return;}
  const {data,error}=await db.from("products").select("*").eq("business_id",bid).order("created_at",{ascending:false});
- if(error){$("customerProductsList").textContent=error.message;return;}
+ if(error){console.error("GFS customer product list error:",error);$("customerProductsList").textContent="We couldn’t load your products just now. Please refresh and try again.";return;}
  $("customerProductsList").innerHTML=(data||[]).map(p=>'<div class="panel"><strong>'+esc(p.name)+'</strong><p class="tiny muted">'+esc(p.product_code||"")+' · '+esc(p.category||"")+'</p><p>'+money(p.price)+'</p><span class="status">'+(p.is_active?"ACTIVE":"HIDDEN")+'</span><div class="row" style="margin-top:10px"><button class="btn plain" data-customer-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn '+(p.is_active?"pink":"green")+'" data-customer-active-product="'+esc(p.id)+'" data-state="'+String(p.is_active)+'" type="button">'+(p.is_active?"Hide":"Show")+'</button><button class="btn danger" data-customer-delete-product="'+esc(p.id)+'" type="button">Delete</button></div></div>').join("")||'<p class="muted">No products added to this catalogue yet.</p>';
  document.querySelectorAll("[data-customer-edit-product]").forEach(btn=>btn.onclick=()=>editProduct(data.find(p=>p.id===btn.dataset.customerEditProduct)));
  document.querySelectorAll("[data-customer-active-product]").forEach(btn=>btn.onclick=()=>toggleProduct(btn.dataset.customerActiveProduct,btn.dataset.state==="true"));
@@ -539,8 +543,8 @@ $("customerPaymentForm").addEventListener("submit",async e=>{
   setup_whatsapp_number:$("customerSetupWhatsapp").value.trim(),
   setup_catalogue_type:$("customerSetupType").value
  }});
- if(error){msg("customerPaymentMsg",error.message||"Could not start payment.",true);return;}
- if(!data?.authorization_url){msg("customerPaymentMsg",data?.error||"Paystack did not return a payment link.",true);return;}
+ if(error){console.error("GFS payment initialization error:",error);msg("customerPaymentMsg","We couldn’t prepare your secure payment just now. Please try again.",true);return;}
+ if(!data?.authorization_url){console.error("GFS payment link missing:",data);msg("customerPaymentMsg","We couldn’t open the payment page just now. Please try again or contact GFS support.",true);return;}
  location.href=data.authorization_url;
 });
 async function handlePaymentReturn(params){
@@ -549,7 +553,7 @@ async function handlePaymentReturn(params){
  if(!reference){msg("customerPaymentMsg","Payment reference is missing. Please contact GFS support.",true);return;}
  msg("customerPaymentMsg","Confirming your payment securely…");
  const {data,error}=await db.functions.invoke("gfs-verify-subscription-payment",{body:{reference}});
- if(error || !data?.success){msg("customerPaymentMsg",data?.message||error?.message||"Payment is not confirmed yet. Refresh in a moment.",true);return;}
+ if(error || !data?.success){console.error("GFS payment verification error:",error||data);msg("customerPaymentMsg","We haven’t been able to confirm your payment yet. Please refresh in a moment. If you were charged, do not pay again; contact GFS support so we can check it.",true);return;}
  history.replaceState({},document.title,location.pathname);
  msg("customerPaymentMsg","Payment confirmed. Your subscription is active.");
  await loadCustomerDashboard();
