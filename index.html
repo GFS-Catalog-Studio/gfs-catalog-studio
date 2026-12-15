@@ -308,7 +308,54 @@ $("registerForm").addEventListener("submit",async e=>{
  if(data.session){location.href=location.pathname;return;}
  msg("registerMsg","Account created. Check your email for the confirmation link, then return here and sign in.");
 });
+let customerDashboardLayoutReady=false;
+function setupCustomerDashboardLayout(){
+ if(customerDashboardLayoutReady)return;
+ const root=$("customer");
+ if(!root)return;
+ const header=root.querySelector(".row.between");
+ const nav=document.createElement("div");
+ nav.className="tabs";
+ nav.id="customerNavigation";
+ nav.innerHTML='<button class="tab active" type="button" data-customer-tab="overview">Overview</button><button class="tab" type="button" data-customer-tab="catalogue">My Catalogue</button><button class="tab" type="button" data-customer-tab="products">My Products</button><button class="tab" type="button" data-customer-tab="billing">Settings &amp; Billing</button>';
+ header.insertAdjacentElement("afterend",nav);
+ const panes={overview:document.createElement("div"),catalogue:document.createElement("div"),products:document.createElement("div"),billing:document.createElement("div")};
+ Object.entries(panes).forEach(([key,pane])=>{pane.id="customerPane-"+key;pane.dataset.customerPane=key;});
+ const allPanels=Array.from(root.querySelectorAll(":scope > .panel"));
+ const subscriptionPanel=allPanels[0];
+ const setupOrdersPanel=allPanels[1];
+ const createPanel=allPanels[2];
+ const productsPanel=allPanels[3];
+ const cataloguesPanel=allPanels[4];
+ if(subscriptionPanel){
+  const paymentForm=$("customerPaymentForm");
+  const paymentMsg=$("customerPaymentMsg");
+  const billingCard=document.createElement("div");
+  billingCard.className="panel";
+  billingCard.innerHTML="<h2>Subscription plan &amp; payment</h2><p class='muted tiny'>Choose your subscription period, manage automatic renewal, or pay for additional months.</p>";
+  if(paymentForm)billingCard.appendChild(paymentForm);
+  if(paymentMsg)billingCard.appendChild(paymentMsg);
+  const renewalMsg=$("customerRenewalMsg");
+  if(renewalMsg)billingCard.appendChild(renewalMsg);
+  if($("cancelRenewalBtn"))billingCard.insertBefore($("cancelRenewalBtn"),billingCard.querySelector("form"));
+  panes.overview.appendChild(subscriptionPanel);
+  panes.billing.appendChild(billingCard);
+ }
+ if(setupOrdersPanel)panes.billing.appendChild(setupOrdersPanel);
+ if(createPanel)panes.catalogue.appendChild(createPanel);
+ if(cataloguesPanel)panes.catalogue.appendChild(cataloguesPanel);
+ if(productsPanel)panes.products.appendChild(productsPanel);
+ Object.values(panes).forEach(pane=>root.appendChild(pane));
+ root.querySelectorAll("[data-customer-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  const selected=btn.dataset.customerTab;
+  root.querySelectorAll("[data-customer-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!==selected));
+ }));
+ Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
+ customerDashboardLayoutReady=true;
+}
 async function loadCustomerDashboard(){
+ setupCustomerDashboardLayout();
  const {data:sub,error}=await db.from("subscriptions").select("status,current_period_end,auto_renew,grace_period_ends_at,cancel_at_period_end").eq("user_id",currentUser.id).maybeSingle();
  if(error) throw error;
  if(sub && sub.status==="active"){
