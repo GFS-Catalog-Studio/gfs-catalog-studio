@@ -306,7 +306,7 @@ $("registerForm").addEventListener("submit",async e=>{
  const {data,error}=await db.auth.signUp({
   email:$("registerEmail").value.trim(),
   password:$("registerPassword").value,
-  options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"}}
+  options:{data:{display_name:$("registerName").value.trim(),account_type:"customer"},emailRedirectTo:location.origin+location.pathname}
  });
  if(error){console.error("GFS registration error:",error);msg("registerMsg","We couldn’t create your account just now. Please check your details and try again.",true);return;}
  if(data.session){location.href=location.pathname;return;}
