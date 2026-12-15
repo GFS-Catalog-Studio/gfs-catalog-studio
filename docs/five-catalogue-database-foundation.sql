@@ -7,6 +7,9 @@
 -- single sequence, so product codes are already GLOBAL across all catalogues.
 -- Do not replace it with a per-catalogue counter and do not reset the sequence.
 
+-- CONFIRMED OWNER RULE (15 Dec 2026): up to 1,000 product records per catalogue,
+-- with up to 3 photos per product (up to 3,000 product photos per catalogue).
+-- Logo and cover images are not included in the product-photo count.
 -- This draft enforces the per-catalogue 1,000-product cap and three-photo cap.
 -- The separate paid-slot trigger must wait until billing prices, entitlements,
 -- checkout, webhook and RPC have been approved and tested.
