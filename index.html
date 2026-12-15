@@ -383,7 +383,7 @@ async function loadCustomerDashboard(){
   $("customerSubscriptionStatus").textContent="Your subscription is active until "+expiry+(sub.cancel_at_period_end?" · Automatic renewal is cancelled; your access remains until the paid period ends.":(sub.auto_renew?" · Automatic renewal is on.":" · Manual renewal."));
   $("customerCatalogueInfo").textContent="Your private catalogue dashboard is active. Create and manage your products, then organise your public catalogue.";
   if(headerStatus){headerStatus.textContent="ACTIVE";headerStatus.style.background="#16a34a";headerStatus.style.color="#ffffff";headerStatus.style.border="2px solid #16a34a";headerStatus.style.padding="9px 17px";headerStatus.style.fontSize="14px";headerStatus.style.fontWeight="900";headerStatus.style.letterSpacing=".8px";headerStatus.style.boxShadow="none";}
-  nav.classList.remove("hidden");
+  nav.classList.remove("hidden");paywall?.classList.add("hidden");subscriptionPanel?.classList.remove("hidden");
   if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
   if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
   if(renewalMsg&&renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
