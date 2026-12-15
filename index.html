@@ -48,6 +48,9 @@ footer{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 
 /* GFS customer-selected catalogue colours */
 body.public-catalogue[data-catalogue-theme=black]{background:#080808;color:#f8fafc}body.public-catalogue[data-catalogue-theme=black] .catalogue-intro,body.public-catalogue[data-catalogue-theme=black] #catalogueListWrap,body.public-catalogue[data-catalogue-theme=black] #productDetail{background:#080808;color:#f8fafc}body.public-catalogue[data-catalogue-theme=black] .catalogue-identity h1,body.public-catalogue[data-catalogue-theme=black] .catalogue-items-head h2,body.public-catalogue[data-catalogue-theme=black] .product-name,body.public-catalogue[data-catalogue-theme=black] #productDetail h1{color:#fff}body.public-catalogue[data-catalogue-theme=black] .muted,body.public-catalogue[data-catalogue-theme=black] .code{color:#c4c4c4}body.public-catalogue[data-catalogue-theme=black] .product-grid .card{background:#111;color:#fff;border-color:#333}body.public-catalogue[data-catalogue-theme=black] .product-grid .price{color:#ff6b9e}body.public-catalogue[data-catalogue-theme=black] .product-grid .view-action{background:#111;color:#fff;border-color:#aaa}body.public-catalogue[data-catalogue-theme=white]{background:#fff;color:#171717}body.public-catalogue[data-catalogue-theme=white] .catalogue-intro,body.public-catalogue[data-catalogue-theme=white] #catalogueListWrap,body.public-catalogue[data-catalogue-theme=white] #productDetail{background:#fff;color:#171717}body.public-catalogue[data-catalogue-theme=white] .product-grid .card{background:#fff;color:#171717;border-color:#e5e5e5}.public-catalogue .product-grid{gap:9px;align-items:stretch;padding:0 7px 16px}.public-catalogue .product-grid .card{height:100%;border-radius:12px}.public-catalogue .product-grid .product-img{height:clamp(170px,43vw,250px)!important;min-height:clamp(170px,43vw,250px)!important;max-height:clamp(170px,43vw,250px)!important;flex:0 0 clamp(170px,43vw,250px)!important;object-fit:contain!important;background:#f7f7f7!important}.public-catalogue .product-grid .card-body{gap:4px;padding:9px;min-height:145px}.public-catalogue .product-name{font-size:14px;white-space:normal;min-height:2.4em}.public-catalogue .product-actions{display:flex;flex-direction:column;gap:7px;margin-top:auto}.public-catalogue .product-actions a{width:100%;height:auto;min-height:43px;border-radius:9px;font-size:13px;white-space:normal;padding:9px}.public-catalogue .product-actions .order-action{order:0;background:#16a34a;border-color:#16a34a;color:#fff;font-size:14px}.public-catalogue .product-actions .view-action{order:1;background:transparent;border:1px solid currentColor;font-size:12px}
+
+/* Customer welcome/paywall page shown before an active subscription */
+.customer-welcome{padding:22px;background:linear-gradient(145deg,#fff 0%,#fff8fb 100%);border-color:#f0dce6}.customer-welcome-kicker{font-size:11px;font-weight:900;letter-spacing:1.6px;color:var(--green);margin-bottom:8px}.customer-welcome h2{font-size:25px;margin:0 0 8px}.customer-welcome>p{max-width:650px;margin:0 0 16px}.customer-welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}.customer-welcome-grid>div{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}.customer-welcome-grid strong,.customer-welcome-grid span{display:block}.customer-welcome-grid strong{font-size:15px;margin-bottom:4px}.customer-welcome-grid span{font-size:13px;color:var(--muted)}.customer-setup-note{padding:13px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0}.customer-setup-note p{margin:4px 0 0;font-size:13px;color:#475467}
 </style>
 </head>
 <body>
@@ -401,6 +404,10 @@ async function loadCustomerDashboard(){
   $("customerCatalogueInfo").textContent="Your private catalogue dashboard is active. Create and manage your products, then organise your public catalogue.";
   if(headerStatus){headerStatus.textContent="ACTIVE";headerStatus.style.background="#16a34a";headerStatus.style.color="#ffffff";headerStatus.style.border="2px solid #16a34a";headerStatus.style.padding="9px 17px";headerStatus.style.fontSize="14px";headerStatus.style.fontWeight="900";headerStatus.style.letterSpacing=".8px";headerStatus.style.boxShadow="none";}
   nav.classList.remove("hidden");
+  $("customerWelcomeAction")?.remove();
+  billingCard.classList.remove("hidden");
+  const customerHeading=headerStatus?.parentElement?.previousElementSibling;
+  if(customerHeading){const h=customerHeading.querySelector("h1");const p=customerHeading.querySelector("p");if(h)h.textContent="Customer dashboard";if(p)p.textContent="Manage your GFS Catalog Studio catalogue.";}
   if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
   if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
   if(renewalMsg&&renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
@@ -423,6 +430,13 @@ async function loadCustomerDashboard(){
   if(setupOrdersPanel)setupOrdersPanel.classList.remove("hidden");
   if(cataloguesPanel)cataloguesPanel.classList.remove("hidden");
  }else{
+  // Unsubscribed and expired customers get a clean welcome/paywall page, not dashboard navigation.
+  const subscriptionPanel=$("customerSubscriptionStatus")?.closest(".panel");
+  const welcome=$("customerWelcomeAction")||document.createElement("section");
+  welcome.id="customerWelcomeAction";
+  welcome.className="panel customer-welcome";
+  welcome.innerHTML='<div class="customer-welcome-kicker">GFS CATALOG STUDIO</div><h2>Welcome to your online catalogue</h2><p class="muted">Give your customers one simple link to browse your products or menu and contact you directly on WhatsApp.</p><div class="customer-welcome-grid"><div><strong>₦2,000 / month</strong><span>or ₦24,000 for 12 months</span></div><div><strong>Your own catalogue</strong><span>Private dashboard, product photos, price updates, hosting and a shareable link.</span></div><div><strong>WhatsApp ordering</strong><span>Customers contact your business directly. No cart or checkout needed.</span></div></div><div class="customer-setup-note"><strong>Want GFS to build it for you?</strong><p>Request our optional setup service during subscription. It costs ₦100 per product, and you can request any quantity.</p></div>';
+  if(subscriptionPanel&&!welcome.parentElement)subscriptionPanel.parentElement.insertBefore(welcome,subscriptionPanel);
   const graceEnd=sub&&sub.grace_period_ends_at?new Date(sub.grace_period_ends_at):null;
   const graceExpired=!!(sub&&sub.status==="past_due"&&graceEnd&&graceEnd.getTime()<=Date.now());
   const isExpired=!!(sub&&(graceExpired||["expired","cancelled","canceled","inactive"].includes(String(sub.status||"").toLowerCase())));
@@ -443,13 +457,17 @@ async function loadCustomerDashboard(){
    $("customerCatalogueInfo").textContent="Subscribe to unlock your private dashboard, catalogue creation, product uploads and shareable catalogue link.";
   }
   if(headerStatus){headerStatus.textContent=accountLabel;headerStatus.style.background=accountBg;headerStatus.style.color=accountColor;headerStatus.style.border="1px solid "+accountBorder;headerStatus.style.padding="7px 13px";headerStatus.style.fontSize="13px";}
-  nav.classList.remove("hidden");Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
-  $("customerWelcomeAction")?.remove();
-  // Keep Billing accessible even when a subscription is due or expired, so customers can renew themselves.
-  if(paymentForm&&paymentForm.parentElement!==billingCard)billingCard.appendChild(paymentForm);
-  if(paymentMsg&&paymentMsg.parentElement!==billingCard)billingCard.appendChild(paymentMsg);
-  if(renewalMsg&&renewalMsg.parentElement!==billingCard)billingCard.appendChild(renewalMsg);
-  if(cancelBtn&&cancelBtn.parentElement!==billingCard)billingCard.appendChild(cancelBtn);
+  // Hide Overview / Products / Catalogues / Billing until the subscription is active.
+  nav.classList.add("hidden");
+  Object.entries(panes).forEach(([key,pane])=>pane.classList.toggle("hidden",key!=="overview"));
+  const customerHeading=headerStatus?.parentElement?.previousElementSibling;
+  if(customerHeading){const h=customerHeading.querySelector("h1");const p=customerHeading.querySelector("p");if(h)h.textContent="Welcome to GFS Catalog Studio";if(p)p.textContent="Choose your subscription to unlock your private catalogue dashboard.";}
+  // Keep the subscription offer, payment options and optional setup request together on this welcome page.
+  if(paymentForm&&subscriptionPanel&&paymentForm.parentElement!==subscriptionPanel)subscriptionPanel.appendChild(paymentForm);
+  if(paymentMsg&&subscriptionPanel&&paymentMsg.parentElement!==subscriptionPanel)subscriptionPanel.appendChild(paymentMsg);
+  if(renewalMsg&&subscriptionPanel&&renewalMsg.parentElement!==subscriptionPanel)subscriptionPanel.appendChild(renewalMsg);
+  if(cancelBtn&&subscriptionPanel&&cancelBtn.parentElement!==subscriptionPanel)subscriptionPanel.appendChild(cancelBtn);
+  billingCard.classList.add("hidden");
   [setupOrdersPanel,createPanel,productsPanel,cataloguesPanel].forEach(panel=>{if(panel)panel.classList.add("hidden");});
   businesses=[];
  }
