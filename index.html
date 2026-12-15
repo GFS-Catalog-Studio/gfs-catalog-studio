@@ -254,6 +254,8 @@ async function start(){
   if(store&&!preview){await loadCatalogue(store,params.get("product"),false);return;}
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
   currentUser=session?.user||null;
+  const recovery=params.get("reset")==="1" || new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+  if(recovery){show("resetPassword");return;}
   if(!currentUser){show("login");return;}
   const {data:p,error:pe}=await db.from("profiles").select("display_name,role,active").eq("id",currentUser.id).maybeSingle();
   if(pe)throw pe;if(!p||!p.active){await db.auth.signOut();throw new Error("This account is inactive or has no GFS profile. Contact the GFS owner.");}
