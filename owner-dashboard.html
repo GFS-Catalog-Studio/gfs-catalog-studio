@@ -49,6 +49,46 @@ body.site-white .btn.green{background:#128c4a!important;color:#fff!important;bor
 body.site-white a,body.site-white .link{color:#000!important}
 body.site-white .green,body.site-white button.green{background:#128c4a!important;color:#fff!important}
 
+
+/* Professional owner dashboard: clear hierarchy, strong contrast, green active navigation. */
+:root{--ink:#fff;--muted:#e2e8f0;--line:#34445d;--bg:#0b1220;--green:#128c4a}
+html,body{background:#0b1220!important;color:#fff!important}
+body .side{background:#080d16!important;color:#fff!important;border-right:1px solid #34445d}
+body .side small{color:#e2e8f0!important}
+body .main{background:#0b1220!important;color:#fff!important}
+body .main .card,body .main .panel,body .auth{background:#111c2e!important;color:#fff!important;border:1px solid #34445d!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+body :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#fff!important;opacity:1!important}
+body .nav button{background:transparent!important;color:#fff!important;border:1px solid transparent!important;opacity:1!important}
+body .nav button.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important;box-shadow:0 0 0 2px rgba(18,140,74,.18)}
+body .nav button:hover:not(.active){background:#17243a!important;color:#fff!important;border-color:#52647d!important}
+body .table td,body .table th{color:#fff!important;border-color:#34445d!important}
+body .table th{font-weight:800!important}
+body .btn{background:#23324a!important;color:#fff!important;border:1px solid #64748b!important;opacity:1!important}
+body .btn.green,body .green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body input,body textarea,body select{background:#0b1424!important;color:#fff!important;border:1px solid #64748b!important;opacity:1!important}
+body input::placeholder,body textarea::placeholder{color:#e2e8f0!important;opacity:1!important}
+body .notice,body .empty{background:#17243a!important;color:#fff!important;border:1px solid #52647d!important}
+body a,body .link{color:#86efac!important;opacity:1!important}
+body .auth input{background:#0b1424!important;color:#fff!important}
+body.site-white{background:#f7f9fc!important;color:#101828!important}
+body.site-white .side{background:#fff!important;color:#101828!important;border-right:1px solid #d0d5dd}
+body.site-white .side small{color:#344054!important}
+body.site-white .main{background:#f7f9fc!important;color:#101828!important}
+body.site-white .main .card,body.site-white .main .panel,body.site-white .auth{background:#fff!important;color:#101828!important;border:1px solid #d0d5dd!important;box-shadow:0 5px 20px rgba(16,24,40,.06)}
+body.site-white :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#101828!important;opacity:1!important}
+body.site-white .nav button{background:transparent!important;color:#101828!important;border-color:transparent!important}
+body.site-white .nav button.active{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-white .nav button:hover:not(.active){background:#eaf0f6!important;color:#101828!important;border-color:#98a2b3!important}
+body.site-white .table td,body.site-white .table th{color:#101828!important;border-color:#d0d5dd!important}
+body.site-white .btn{background:#f2f4f7!important;color:#101828!important;border:1px solid #98a2b3!important}
+body.site-white .btn.green,body.site-white .green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body.site-white input,body.site-white textarea,body.site-white select{background:#fff!important;color:#101828!important;border:1px solid #98a2b3!important}
+body.site-white input::placeholder,body.site-white textarea::placeholder{color:#344054!important;opacity:1!important}
+body.site-white .notice,body.site-white .empty{background:#fff!important;color:#101828!important;border:1px solid #d0d5dd!important}
+body.site-white a,body.site-white .link{color:#166534!important}
+body :where(button,a,input,textarea,select){opacity:1!important}
+body :where(button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:3px solid #4ade80!important;outline-offset:2px}
+
 </style></head><body>
 <div id="auth" class="auth"><h1>GFS Owner sign in</h1><p class="muted">Sign in with your existing GFS owner account.</p><form id="login"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button class="btn green" type="submit">Sign in</button><p id="authMsg" class="muted"></p></form><p><a href="/" class="link">Back to GFS Catalog Studio</a></p></div>
 <div id="app" class="app hidden"><aside class="side"><div class="brand">GFS CATALOG STUDIO</div><small>Owner workspace</small><nav class="nav">
