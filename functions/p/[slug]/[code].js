@@ -10,6 +10,19 @@ function esc(value) {
     .replace(/'/g, "&#39;");
 }
 
+function formatPrice(value, currency = "NGN") {
+  if (value === null || value === undefined || String(value).trim() === "") return "";
+  const raw = String(value).trim();
+  const numeric = raw.replace(/,/g, "");
+  if (!/^-?\\d+(\\.\\d+)?$/.test(numeric)) return raw;
+  try {
+    const locales = { NGN: "en-NG", GBP: "en-GB", USD: "en-US", EUR: "de-DE", CAD: "en-CA", AUD: "en-AU", GHS: "en-GH", ZAR: "en-ZA", KES: "en-KE", AED: "en-AE", INR: "en-IN" };
+    return new Intl.NumberFormat(locales[currency] || "en", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(numeric));
+  } catch {
+    return raw + " " + currency;
+  }
+}
+
 function safeImage(value) {
   try {
     const parsed = new URL(String(value || ""));
@@ -40,7 +53,7 @@ export async function onRequestGet(context) {
 
   try {
     const businesses = await rows("businesses", {
-      select: "id,name,slug,description,whatsapp_number,is_published,business_location,delivery_locations,delivery_time,delivery_info,payment_terms",
+      select: "id,name,slug,description,whatsapp_number,is_published,business_location,delivery_locations,delivery_time,delivery_info,payment_terms,currency_code",
       slug: "eq." + slug,
       is_published: "eq.true",
       limit: "1"
@@ -64,12 +77,13 @@ export async function onRequestGet(context) {
     const description = (product.description || "View product details and order from " + business.name).slice(0, 190);
     const canonical = requestUrl.origin + "/p/" + encodeURIComponent(slug) + "/" + encodeURIComponent(code);
     const storeLink = requestUrl.origin + "/?store=" + encodeURIComponent(slug);
-    const price = "₦" + Number(product.price || 0).toLocaleString("en-NG");
+    const price = formatPrice(product.price, business.currency_code || "NGN");
     const number = String(business.whatsapp_number || "").replace(/\D/g, "");
     const stockLabel = { in_stock: "In stock", out_of_stock: "Out of stock", available_on_request: "Available on request" }[product.availability_status] || "";
     const businessDetails = [business.business_location && "Business location: " + business.business_location, business.delivery_locations && "Delivery locations: " + business.delivery_locations, business.delivery_time && "Delivery timeframe: " + business.delivery_time, business.delivery_info && "Delivery: " + business.delivery_info, business.payment_terms && "Payment: " + business.payment_terms].filter(Boolean).join("\n");
     const message = "Hello, I am interested in ordering this product.\nBusiness: " + business.name +
-      "\nProduct: " + product.name + "\nCode: " + code + "\nPrice: " + price +
+      "\nProduct: " + product.name + "\nCode: " + code +
+      (price ? "\nPrice: " + price : "") +
       (stockLabel ? "\nAvailability: " + stockLabel : "") + (businessDetails ? "\n" + businessDetails : "") + "\n" + canonical;
     const orderLink = number ? "https://wa.me/" + number + "?text=" + encodeURIComponent(message) : "";
 
@@ -107,7 +121,7 @@ export async function onRequestGet(context) {
       '@media(max-width:500px){main{margin:14px auto}.gallery img{height:190px}}</style>' +
       '</head><body><main><div class="brand">GFS CATALOG STUDIO</div>' +
       '<section class="box"><div class="muted">' + esc(business.name) + '</div>' +
-      '<h1>' + esc(product.name) + '</h1><div class="price">' + esc(price) + '</div>' +
+      '<h1>' + esc(product.name) + '</h1>' + (price ? '<div class="price">' + esc(price) + '</div>' : '') +
       '<div class="code">Product code: ' + esc(code) + '</div>' +
       (stockLabel ? '<p><strong>Availability:</strong> ' + esc(stockLabel) + '</p>' : '') +
       '<p>' + esc(product.description || "Contact the business for more details.") + '</p>' +
