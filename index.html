@@ -1198,6 +1198,12 @@ body.public-catalogue[data-catalogue-theme="white"] .product-actions .view-actio
 body.public-catalogue[data-catalogue-theme="black"] .product-img{background:#000!important}
 body.public-catalogue[data-catalogue-theme="white"] .product-img{background:#fff!important}
 body.public-catalogue .product-grid .card{border:0!important;box-shadow:0 8px 24px rgba(0,0,0,.10)!important}
+
+/* Remove the remaining auth-card and form outlines as well. */
+body.site-dark:not(.public-catalogue) :where(.auth,.auth-box,.login-card,.signin-card){background:#000!important;color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important}
+body.site-white:not(.public-catalogue) :where(.auth,.auth-box,.login-card,.signin-card){background:#fff!important;color:#000!important;border:0!important;outline:0!important;box-shadow:none!important}
+body.site-dark:not(.public-catalogue) :where(input,textarea,select){border:0!important;outline:1px solid #555!important;box-shadow:none!important}
+body.site-white:not(.public-catalogue) :where(input,textarea,select){border:0!important;outline:1px solid #aaa!important;box-shadow:none!important}
 </style>
 </body>
 </html>
