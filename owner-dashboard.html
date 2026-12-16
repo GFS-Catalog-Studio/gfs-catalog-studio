@@ -148,8 +148,8 @@ $("refresh").onclick=()=>load().catch(e=>showAuthError("Dashboard error: "+e.mes
   if(button)button.textContent=white?"Switch to black":"Switch to white";
   try{localStorage.setItem("gfs-site-theme",white?"white":"black");}catch(e){}
  }
- let theme="black";
- try{theme=localStorage.getItem("gfs-site-theme")||"black";}catch(e){}
+ let theme="white";
+ try{const themeVersion="gfs-theme-default-white-v1";if(localStorage.getItem(themeVersion)!=="1"){theme="white";localStorage.setItem(themeVersion,"1");localStorage.setItem("gfs-site-theme","white");}else{theme=localStorage.getItem("gfs-site-theme")||"white";}}catch(e){}
  apply(theme);
  if(button)button.addEventListener("click",()=>apply(document.body.classList.contains("site-white")?"black":"white"));
 })();
