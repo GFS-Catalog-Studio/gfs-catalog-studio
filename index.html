@@ -271,7 +271,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 </div>
 </section>
 <section id="login" class="panel hidden">
-<h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
+<div class="row between" style="align-items:flex-start"><div><h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p></div><button class="btn plain" id="loginBackHome" type="button">← Back to homepage</button></div>
 <form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button><button class="btn plain" id="showRegister" type="button">Create customer account</button></div></form><p><a href="#" id="showForgotPassword">Forgot Password?</a></p><p id="loginMsg" class="msg"></p>
 </section>
 <section id="forgotPassword" class="panel hidden">
@@ -283,7 +283,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
   <form id="resetPasswordForm"><label>New password</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"><label>Confirm new password</label><input id="confirmNewPassword" type="password" minlength="8" required autocomplete="new-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Save new password</button></div></form><p id="resetPasswordMsg" class="msg"></p>
  </section>
  <section id="register" class="panel hidden">
-<h1>Create your customer account</h1><p class="muted">Register to start your own GFS Catalog Studio catalogue.</p>
+<div class="row between" style="align-items:flex-start"><div><h1>Create your customer account</h1><p class="muted">Register to start your own GFS Catalog Studio catalogue.</p></div><button class="btn plain" id="registerBackHome" type="button">← Back to homepage</button></div>
 <form id="registerForm">
 <label>Your name *</label><input id="registerName" required autocomplete="name">
 <label>Email address *</label><input id="registerEmail" type="email" required autocomplete="email">
@@ -475,10 +475,14 @@ function setTab(tabId){
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 function openPublicAuth(mode){
- hide("publicHome");
- if(mode==="register"){hide("login");show("register");}
- else{hide("register");show("login");}
+  hide("publicHome");
+  if(mode==="register"){hide("login");show("register");}
+  else{hide("register");show("login");}
+  window.scrollTo({top:0,behavior:"instant"});
 }
+function openPublicHome(){hideMain();show("publicHome");window.scrollTo({top:0,behavior:"instant"});}
+$("loginBackHome")?.addEventListener("click",openPublicHome);
+$("registerBackHome")?.addEventListener("click",openPublicHome);
 ["homeCreateAccount","homeCreateAccountBottom"].forEach(id=>$(id)?.addEventListener("click",e=>{e.preventDefault();openPublicAuth("register");}));
 ["homeSignIn","homeSignInBottom"].forEach(id=>$(id)?.addEventListener("click",e=>{e.preventDefault();openPublicAuth("login");}));
 
@@ -1341,6 +1345,36 @@ body.public-catalogue[data-catalogue-theme="white"] .preview-banner-copy strong{
 body.public-catalogue[data-catalogue-theme="white"] .preview-banner-copy span{color:#111!important}
 body.public-catalogue[data-catalogue-theme="white"] .preview-back{background:#128c4a;color:#fff!important}
 body.public-catalogue[data-catalogue-theme="white"] .stock-pill{background:#dcfce7!important;color:#166534!important}
+</style>
+
+<style id="gfs-homepage-contrast-and-navigation">
+#publicHome{color:#101828!important}
+#publicHome .home-hero{background:linear-gradient(135deg,#071b11,#14532d)!important;color:#fff!important}
+#publicHome .home-hero h1,#publicHome .home-hero p{color:#fff!important;opacity:1!important}
+#publicHome .home-primary{background:#128c4a!important;color:#fff!important;border:2px solid #128c4a!important}
+#publicHome .home-secondary{background:#fff!important;color:#123d28!important;border:2px solid #123d28!important}
+#publicHome .home-section h2,#publicHome .home-feature h3,#publicHome .home-bottom h2{color:#101828!important;opacity:1!important}
+#publicHome .home-intro,#publicHome .home-feature p,#publicHome .home-steps,#publicHome .home-price p,#publicHome .home-price span{color:#344054!important;opacity:1!important}
+#publicHome .home-feature{background:#fff!important;color:#101828!important;border:1px solid #d0d5dd!important}
+#publicHome .home-price{background:#f0fdf4!important;border:1px solid #86d5a5!important}
+#publicHome .home-price strong{color:#087443!important}
+#publicHome .home-bottom{background:#f2f4f7!important;color:#101828!important}
+#publicHome .home-bottom .home-intro{color:#344054!important}
+#loginBackHome,#registerBackHome{flex:0 0 auto;white-space:nowrap}
+body.site-dark:not(.public-catalogue) #publicHome{color:#fff!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-section h2,body.site-dark:not(.public-catalogue) #publicHome .home-feature h3,body.site-dark:not(.public-catalogue) #publicHome .home-bottom h2{color:#fff!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-intro,body.site-dark:not(.public-catalogue) #publicHome .home-feature p,body.site-dark:not(.public-catalogue) #publicHome .home-steps{color:#e5e7eb!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-feature{background:#111827!important;color:#fff!important;border:1px solid #374151!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-feature h3{color:#fff!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-feature p{color:#e5e7eb!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-price{background:#10251a!important;border:1px solid #237447!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-price strong{color:#86efac!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-price p,body.site-dark:not(.public-catalogue) #publicHome .home-price span{color:#f0fdf4!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-bottom{background:#111827!important;color:#fff!important;border:1px solid #374151!important}
+body.site-dark:not(.public-catalogue) #publicHome .home-bottom .home-intro{color:#e5e7eb!important}
+body.site-dark:not(.public-catalogue) #loginBackHome,body.site-dark:not(.public-catalogue) #registerBackHome{background:#171717!important;color:#fff!important;border:1px solid #555!important}
+body.site-white:not(.public-catalogue) #loginBackHome,body.site-white:not(.public-catalogue) #registerBackHome{background:#fff!important;color:#101828!important;border:1px solid #98a2b3!important}
+@media(max-width:520px){#loginBackHome,#registerBackHome{font-size:12px;padding:9px 10px}.panel .row.between{gap:8px}}
 </style>
 </body>
 </html>
