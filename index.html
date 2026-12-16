@@ -1204,6 +1204,9 @@ body.site-dark:not(.public-catalogue) :where(.auth,.auth-box,.login-card,.signin
 body.site-white:not(.public-catalogue) :where(.auth,.auth-box,.login-card,.signin-card){background:#fff!important;color:#000!important;border:0!important;outline:0!important;box-shadow:none!important}
 body.site-dark:not(.public-catalogue) :where(input,textarea,select){border:0!important;outline:1px solid #555!important;box-shadow:none!important}
 body.site-white:not(.public-catalogue) :where(input,textarea,select){border:0!important;outline:1px solid #aaa!important;box-shadow:none!important}
+
+/* Keep the sign-in surface borderless in both themes. */
+body.site-white .auth,body.site-white .auth-box,body.site-white .login-card,body.site-white .signin-card{border:0!important;outline:0!important;box-shadow:none!important}
 </style>
 </body>
 </html>
