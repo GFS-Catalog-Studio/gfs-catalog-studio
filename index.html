@@ -200,6 +200,74 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 <main class="wrap">
 <section id="loading" class="notice">Loading GFS Catalog Studio…</section>
 <section id="setup" class="panel hidden"><h2>Connection problem</h2><p id="setupMsg" class="muted">The app could not connect. Please check the Supabase configuration.</p></section>
+<section id="publicHome" class="hidden" aria-labelledby="publicHomeTitle">
+<style>
+#publicHome{padding:28px 18px 36px}
+#publicHome .home-hero{background:linear-gradient(135deg,#071b11,#123d28);color:#fff;border-radius:20px;padding:34px 26px;margin:12px 0 22px}
+#publicHome .home-hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;max-width:760px;margin:0 0 14px}
+#publicHome .home-hero p{font-size:17px;line-height:1.65;max-width:700px;color:#e5f5eb;margin:0 0 20px}
+#publicHome .home-actions{display:flex;gap:10px;flex-wrap:wrap}
+#publicHome .home-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:800}
+#publicHome .home-primary{background:#128c4a;color:#fff}
+#publicHome .home-secondary{background:#fff;color:#123d28}
+#publicHome .home-section{padding:20px 0}
+#publicHome .home-section h2{font-size:24px;margin-bottom:8px}
+#publicHome .home-intro{color:#667085;max-width:760px;line-height:1.7}
+#publicHome .home-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+#publicHome .home-feature{border:1px solid #e5e7eb;border-radius:13px;padding:17px;background:#fff}
+#publicHome .home-feature h3{margin:0 0 7px}
+#publicHome .home-feature p{margin:0;color:#667085;line-height:1.55;font-size:14px}
+#publicHome .home-price{border:1px solid #d1eadb;border-radius:16px;padding:22px;background:#f4fbf6;max-width:620px}
+#publicHome .home-price strong{font-size:32px;color:#128c4a}
+#publicHome .home-steps{padding-left:22px;line-height:1.9;color:#475467}
+#publicHome .home-bottom{background:#f8fafc;border-radius:15px;padding:22px;text-align:center;margin-top:18px}
+@media(max-width:600px){#publicHome{padding:15px 12px 28px}#publicHome .home-hero{padding:26px 19px;border-radius:15px}#publicHome .home-hero p{font-size:15px}#publicHome .home-actions a{flex:1}}
+</style>
+<div class="home-hero">
+  <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">GFS Catalog Studio</p>
+  <h1 id="publicHomeTitle">Your products. One professional catalogue link.</h1>
+  <p>Create and manage a professional online product catalogue or menu. Share one simple link with customers, keep your products and prices updated, and let customers contact you to order through WhatsApp.</p>
+  <div class="home-actions">
+    <a class="home-primary" href="#create-account" id="homeCreateAccount">Create Account</a>
+    <a class="home-secondary" href="#sign-in" id="homeSignIn">Sign In</a>
+  </div>
+</div>
+<div class="home-section">
+  <h2>Everything your catalogue needs</h2>
+  <p class="home-intro">GFS Catalog Studio gives businesses a simple way to present products and services online without sending customers long lists of pictures in chat.</p>
+  <div class="home-features">
+    <article class="home-feature"><h3>Online product catalogue</h3><p>Showcase products, prices, descriptions and photos in one shareable public link.</p></article>
+    <article class="home-feature"><h3>Private business dashboard</h3><p>Add products, update prices, replace photos and manage your catalogues from your account.</p></article>
+    <article class="home-feature"><h3>WhatsApp ordering</h3><p>Customers can contact your business about a product directly through its WhatsApp order link.</p></article>
+    <article class="home-feature"><h3>Products and menus</h3><p>Set up a catalogue for your products or present food items and services in an organised menu.</p></article>
+  </div>
+</div>
+<div class="home-section">
+  <h2>How it works</h2>
+  <ol class="home-steps">
+    <li>Create your GFS Catalog Studio account.</li>
+    <li>Choose your subscription and activate your account.</li>
+    <li>Create your catalogue and add your business details, products and photos.</li>
+    <li>Share your catalogue link with customers and receive enquiries through WhatsApp.</li>
+  </ol>
+</div>
+<div class="home-section">
+  <h2>Simple subscription</h2>
+  <div class="home-price">
+    <strong>₦2,000</strong> <span style="font-weight:700;color:#344054">/ month</span>
+    <p style="margin:10px 0;color:#344054">Includes two catalogues, up to 1,000 products in each catalogue, up to three photos per product, a private dashboard, catalogue hosting and ongoing updates while your subscription is active.</p>
+    <p class="tiny muted" style="margin:0">Additional catalogues are available for ₦1,000 each. Optional catalogue setup assistance is charged separately.</p>
+  </div>
+</div>
+<div class="home-bottom">
+  <h2>Ready to organise your products professionally?</h2>
+  <p class="home-intro" style="margin:0 auto 16px">Create your account to get started, or sign in if you already use GFS Catalog Studio.</p>
+  <div class="home-actions" style="justify-content:center">
+    <a class="home-primary" href="#create-account" id="homeCreateAccountBottom">Create Account</a>
+    <a class="home-secondary" style="border:1px solid #d0d5dd" href="#sign-in" id="homeSignInBottom">Sign In</a>
+  </div>
+</div>
+</section>
 <section id="login" class="panel hidden">
 <h1>Sign in</h1><p class="muted">Sign in to your GFS Catalog Studio account.</p>
 <form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><div class="row" style="margin-top:15px"><button class="btn green" type="submit">Sign in</button><button class="btn plain" id="showRegister" type="button">Create customer account</button></div></form><p><a href="#" id="showForgotPassword">Forgot Password?</a></p><p id="loginMsg" class="msg"></p>
@@ -395,7 +463,7 @@ function customerError(id,context,err,fallback){
  console.error("GFS customer issue ("+context+"):",err);
  msg(id,fallback||"Something went wrong. Please try again. If the problem continues, contact GFS support.",true);
 }
-function hideMain(){["login","register","forgotPassword","resetPassword","customer","owner","worker","catalogue","setup"].forEach(hide);}
+function hideMain(){["publicHome","login","register","forgotPassword","resetPassword","customer","owner","worker","catalogue","setup"].forEach(hide);}
 function setTab(tabId){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tabId));
  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tabId));
@@ -404,6 +472,14 @@ function setTab(tabId){
  if(tabId==="jobsTab"){loadWorkers();loadJobs();}
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+function openPublicAuth(mode){
+ hide("publicHome");
+ if(mode==="register"){hide("login");show("register");}
+ else{hide("register");show("login");}
+}
+["homeCreateAccount","homeCreateAccountBottom"].forEach(id=>$(id)?.addEventListener("click",e=>{e.preventDefault();openPublicAuth("register");}));
+["homeSignIn","homeSignInBottom"].forEach(id=>$(id)?.addEventListener("click",e=>{e.preventDefault();openPublicAuth("login");}));
+
 
 async function start(){
  try{
@@ -415,7 +491,7 @@ async function start(){
   currentUser=session?.user||null;
   const recovery=params.get("reset")==="1" || new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
   if(recovery){show("resetPassword");return;}
-  if(!currentUser){show("login");return;}
+  if(!currentUser){show("publicHome");return;}
   const {data:p,error:pe}=await db.from("profiles").select("display_name,role,active").eq("id",currentUser.id).maybeSingle();
   if(pe)throw pe;if(!p||!p.active){await db.auth.signOut();throw new Error("This account is inactive or has no GFS profile. Contact the GFS owner.");}
   profile=p;$("userLabel").textContent=p.display_name||currentUser.email||"";
