@@ -14,7 +14,7 @@ function formatPrice(value, currency = "NGN") {
   if (value === null || value === undefined || String(value).trim() === "") return "";
   const raw = String(value).trim();
   const numeric = raw.replace(/,/g, "");
-  if (!/^-?\\d+(\\.\\d+)?$/.test(numeric)) return raw;
+  if (!/^-?\d+(\.\d+)?$/.test(numeric)) return raw;
   try {
     const locales = { NGN: "en-NG", GBP: "en-GB", USD: "en-US", EUR: "de-DE", CAD: "en-CA", AUD: "en-AU", GHS: "en-GH", ZAR: "en-ZA", KES: "en-KE", AED: "en-AE", INR: "en-IN" };
     return new Intl.NumberFormat(locales[currency] || "en", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(numeric));
