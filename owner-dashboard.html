@@ -155,18 +155,24 @@ $("refresh").onclick=()=>load().catch(e=>showAuthError("Dashboard error: "+e.mes
 })();
 </script>
 
-<style id="gfs-owner-pure-black-final">
+<style id="gfs-owner-visual-system-final">
+/* Clean owner workspace: true black/white, no decorative outlines. */
 html,body,body .side,body .main{background:#000!important;color:#fff!important}
-body .main .card,body .main .panel,body .auth,body .notice,body .empty,body input,body textarea,body select,body .btn{background:#000!important;color:#fff!important;border:1px solid #fff!important;opacity:1!important}
+body .main .card,body .main .panel,body .auth,body .notice,body .empty{background:#000!important;color:#fff!important;border:0!important;box-shadow:none!important}
 body :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#fff!important;opacity:1!important}
-body .nav button{background:#000!important;color:#fff!important;border:1px solid transparent!important;opacity:1!important}
-body .nav button.active,body .btn.green,body .green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
-body .nav button:hover:not(.active){background:#000!important;color:#fff!important;border-color:#fff!important}
-body input::placeholder,body textarea::placeholder{color:#fff!important;opacity:1!important}
-body.site-white{background:#f7f9fc!important;color:#101828!important}
-body.site-white .side,body.site-white .main{background:#fff!important;color:#101828!important}
-body.site-white .main .card,body.site-white .main .panel,body.site-white .auth,body.site-white .notice,body.site-white .empty,body.site-white input,body.site-white textarea,body.site-white select,body.site-white .btn{background:#fff!important;color:#101828!important;border:1px solid #d0d5dd!important}
-body.site-white :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#101828!important;opacity:1!important}
-body.site-white .nav button.active,body.site-white .btn.green,body.site-white .green{background:#128c4a!important;color:#fff!important;border-color:#128c4a!important}
+body .nav button{background:transparent!important;color:#fff!important;border:0!important;opacity:1!important}
+body .nav button.active,body .btn.green,body .green{background:#128c4a!important;color:#fff!important;border:0!important}
+body .btn{background:#171717!important;color:#fff!important;border:0!important}
+body input,body textarea,body select{background:#000!important;color:#fff!important;border:1px solid #777!important}
+body input::placeholder,body textarea::placeholder{color:#eee!important;opacity:1!important}
+body.site-white,body.site-white .side,body.site-white .main{background:#fff!important;color:#000!important}
+body.site-white .main .card,body.site-white .main .panel,body.site-white .auth,body.site-white .notice,body.site-white .empty{background:#fff!important;color:#000!important;border:0!important;box-shadow:none!important}
+body.site-white :where(h1,h2,h3,h4,p,span,small,strong,b,label,td,th,li,.muted,.empty){color:#000!important;opacity:1!important}
+body.site-white .nav button{background:transparent!important;color:#000!important;border:0!important}
+body.site-white .nav button.active,body.site-white .btn.green,body.site-white .green{background:#128c4a!important;color:#fff!important;border:0!important}
+body.site-white .btn{background:#f2f2f2!important;color:#000!important;border:0!important}
+body.site-white input,body.site-white textarea,body.site-white select{background:#fff!important;color:#000!important;border:1px solid #aaa!important}
+body.site-white input::placeholder,body.site-white textarea::placeholder{color:#333!important;opacity:1!important}
+body :where(button,a,input,textarea,select){opacity:1!important}
 </style>
 </body></html>
