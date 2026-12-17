@@ -1378,26 +1378,27 @@ body.site-white:not(.public-catalogue) #loginBackHome,body.site-white:not(.publi
 </style>
 
 <style id="gfs-international-select-contrast">
-/* Keep the international phone picker readable in both site themes. */
+/* High-contrast international phone picker in both site themes. */
 body.site-dark:not(.public-catalogue) .iti__dropdown-content,
-body.site-dark:not(.public-catalogue) .iti__country-list{background:#000!important;color:#fff!important;border:1px solid #555!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important}
-body.site-dark:not(.public-catalogue) .iti__search-input{background:#111!important;color:#fff!important;border:1px solid #666!important}
-body.site-dark:not(.public-catalogue) .iti__search-input::placeholder{color:#ddd!important;opacity:1!important}
-body.site-dark:not(.public-catalogue) .iti__country{color:inherit}
+body.site-dark:not(.public-catalogue) .iti__country-list{background:#080808!important;color:#fff!important;border:1px solid #777!important;box-shadow:0 12px 30px rgba(0,0,0,.65)!important}
+body.site-dark:not(.public-catalogue) .iti__search-input{appearance:none!important;-webkit-appearance:none!important;background:#080808!important;color:#fff!important;border:1px solid #aaa!important}
+body.site-dark:not(.public-catalogue) .iti__search-input::placeholder{color:#eee!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) .iti__country,
 body.site-dark:not(.public-catalogue) .iti__country-name,
 body.site-dark:not(.public-catalogue) .iti__dial-code{color:#fff!important}
 body.site-dark:not(.public-catalogue) .iti__country:hover,
-body.site-dark:not(.public-catalogue) .iti__country.iti__highlight{background:#252525!important}
-body.site-dark:not(.public-catalogue) .iti__divider{border-color:#444!important}
+body.site-dark:not(.public-catalogue) .iti__country.iti__highlight{background:#292929!important}
+body.site-dark:not(.public-catalogue) .iti__divider{border-color:#555!important}
 body.site-white:not(.public-catalogue) .iti__dropdown-content,
-body.site-white:not(.public-catalogue) .iti__country-list{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:0 12px 30px rgba(0,0,0,.18)!important}
-body.site-white:not(.public-catalogue) .iti__search-input{background:#fff!important;color:#111!important;border:1px solid #aaa!important}
-body.site-white:not(.public-catalogue) .iti__search-input::placeholder{color:#555!important;opacity:1!important}
+body.site-white:not(.public-catalogue) .iti__country-list{background:#fff!important;color:#111!important;border:1px solid #aaa!important;box-shadow:0 12px 30px rgba(0,0,0,.2)!important}
+body.site-white:not(.public-catalogue) .iti__search-input{appearance:none!important;-webkit-appearance:none!important;background:#fff!important;color:#111!important;border:1px solid #777!important}
+body.site-white:not(.public-catalogue) .iti__search-input::placeholder{color:#444!important;opacity:1!important}
+body.site-white:not(.public-catalogue) .iti__country,
 body.site-white:not(.public-catalogue) .iti__country-name,
 body.site-white:not(.public-catalogue) .iti__dial-code{color:#111!important}
 body.site-white:not(.public-catalogue) .iti__country:hover,
-body.site-white:not(.public-catalogue) .iti__country.iti__highlight{background:#f1f3f5!important}
-body.site-white:not(.public-catalogue) .iti__divider{border-color:#ddd!important}
+body.site-white:not(.public-catalogue) .iti__country.iti__highlight{background:#eee!important}
+body.site-white:not(.public-catalogue) .iti__divider{border-color:#ccc!important}
 .iti__dropdown-content{z-index:10000!important;max-width:min(92vw,420px)!important}
 .iti__country-list{max-height:min(55vh,360px)!important}
 .iti__search-input{width:100%!important;min-height:44px!important;padding:9px 12px!important;font-size:16px!important;box-sizing:border-box!important}
@@ -1409,7 +1410,7 @@ body.site-white:not(.public-catalogue) select option{background:#fff!important;c
   function populateInternationalOptions(){
     if(!window.intlTelInput || !window.intlTelInput.getCountryData) return;
     const countryData=window.intlTelInput.getCountryData()||[];
-    const countrySelectIds=["businessCountry"];
+    const countrySelectIds=["businessCountry","customerBusinessCountry"];
     countrySelectIds.forEach(function(id){
       const select=document.getElementById(id); if(!select) return;
       const selected=select.value||"NG";
@@ -1419,7 +1420,7 @@ body.site-white:not(.public-catalogue) select option{background:#fff!important;c
       }).join("");
       select.value=countries.some(function(c){return c.iso2.toUpperCase()===selected;})?selected:"NG";
     });
-    const currencyIds=["businessCurrency","customerProductCurrency"];
+    const currencyIds=["businessCurrency","customerBusinessCurrency","customerProductCurrency"];
     let codes=[];
     try{if(typeof Intl.supportedValuesOf==="function")codes=Intl.supportedValuesOf("currency");}catch(e){}
     if(!codes.length)codes=["NGN","GBP","USD","EUR","CAD","AUD","GHS","ZAR","KES","AED","INR"];
