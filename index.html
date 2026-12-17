@@ -1376,5 +1376,74 @@ body.site-dark:not(.public-catalogue) #loginBackHome,body.site-dark:not(.public-
 body.site-white:not(.public-catalogue) #loginBackHome,body.site-white:not(.public-catalogue) #registerBackHome{background:#fff!important;color:#101828!important;border:1px solid #98a2b3!important}
 @media(max-width:520px){#loginBackHome,#registerBackHome{font-size:12px;padding:9px 10px}.panel .row.between{gap:8px}}
 </style>
+
+<style id="gfs-international-select-contrast">
+/* Keep the international phone picker readable in both site themes. */
+body.site-dark:not(.public-catalogue) .iti__dropdown-content,
+body.site-dark:not(.public-catalogue) .iti__country-list{background:#000!important;color:#fff!important;border:1px solid #555!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important}
+body.site-dark:not(.public-catalogue) .iti__search-input{background:#111!important;color:#fff!important;border:1px solid #666!important}
+body.site-dark:not(.public-catalogue) .iti__search-input::placeholder{color:#ddd!important;opacity:1!important}
+body.site-dark:not(.public-catalogue) .iti__country,.iti__country-name{color:inherit}
+body.site-dark:not(.public-catalogue) .iti__country-name,
+body.site-dark:not(.public-catalogue) .iti__dial-code{color:#fff!important}
+body.site-dark:not(.public-catalogue) .iti__country:hover,
+body.site-dark:not(.public-catalogue) .iti__country.iti__highlight{background:#252525!important}
+body.site-dark:not(.public-catalogue) .iti__divider{border-color:#444!important}
+body.site-white:not(.public-catalogue) .iti__dropdown-content,
+body.site-white:not(.public-catalogue) .iti__country-list{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:0 12px 30px rgba(0,0,0,.18)!important}
+body.site-white:not(.public-catalogue) .iti__search-input{background:#fff!important;color:#111!important;border:1px solid #aaa!important}
+body.site-white:not(.public-catalogue) .iti__search-input::placeholder{color:#555!important;opacity:1!important}
+body.site-white:not(.public-catalogue) .iti__country-name,
+body.site-white:not(.public-catalogue) .iti__dial-code{color:#111!important}
+body.site-white:not(.public-catalogue) .iti__country:hover,
+body.site-white:not(.public-catalogue) .iti__country.iti__highlight{background:#f1f3f5!important}
+body.site-white:not(.public-catalogue) .iti__divider{border-color:#ddd!important}
+.iti__dropdown-content{z-index:10000!important;max-width:min(92vw,420px)!important}
+.iti__country-list{max-height:min(55vh,360px)!important}
+.iti__search-input{width:100%!important;min-height:44px!important;padding:9px 12px!important;font-size:16px!important;box-sizing:border-box!important}
+body.site-dark:not(.public-catalogue) select option{background:#000!important;color:#fff!important}
+body.site-white:not(.public-catalogue) select option{background:#fff!important;color:#111!important}
+</style>
+<script id="gfs-full-country-currency-options">
+(function(){
+  function populateInternationalOptions(){
+    if(!window.intlTelInput || !window.intlTelInput.getCountryData) return;
+    const countryData=window.intlTelInput.getCountryData()||[];
+    const countrySelectIds=["businessCountry"];
+    countrySelectIds.forEach(function(id){
+      const select=document.getElementById(id); if(!select) return;
+      const selected=select.value||"NG";
+      const countries=countryData.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+      select.innerHTML=countries.map(function(c){
+        return '<option value="'+String(c.iso2).toUpperCase()+'">'+c.name+'</option>';
+      }).join("");
+      select.value=countries.some(function(c){return c.iso2.toUpperCase()===selected;})?selected:"NG";
+    });
+    const currencyIds=["businessCurrency","customerProductCurrency"];
+    let codes=[];
+    try{if(typeof Intl.supportedValuesOf==="function")codes=Intl.supportedValuesOf("currency");}catch(e){}
+    if(!codes.length)codes=["NGN","GBP","USD","EUR","CAD","AUD","GHS","ZAR","KES","AED","INR"];
+    if(!codes.includes("NGN"))codes.push("NGN");
+    let displayNames;try{displayNames=new Intl.DisplayNames(["en"],{type:"currency"});}catch(e){}
+    currencyIds.forEach(function(id){
+      const select=document.getElementById(id); if(!select) return;
+      const selected=select.value||"NGN";
+      const options=codes.slice().sort().map(function(code){
+        let name=code,symbol=code;
+        try{if(displayNames)name=displayNames.of(code)||code;}catch(e){}
+        try{symbol=new Intl.NumberFormat("en",{style:"currency",currency:code,currencyDisplay:"narrowSymbol",maximumFractionDigits:0}).formatToParts(0).find(function(p){return p.type==="currency";})?.value||code;}catch(e){}
+        return {code:code,name:name,symbol:symbol};
+      }).sort(function(a,b){return a.name.localeCompare(b.name);});
+      select.innerHTML=options.map(function(o){
+        return '<option value="'+o.code+'">'+o.code+' — '+o.name+' ('+o.symbol+')</option>';
+      }).join("");
+      select.value=codes.includes(selected)?selected:"NGN";
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",populateInternationalOptions,{once:true});
+  else populateInternationalOptions();
+})();
+</script>
+
 </body>
 </html>
