@@ -1031,7 +1031,7 @@ function editProduct(p){
  if(!p)return;editingProduct=p;
  $("editName").value=p.name||"";$("editCode").value=p.product_code||"";
  $("editPrice").value=p.price??"";$("editSizes").value=p.sizes||"";$("editCategory").value=p.category||"";
- $("editDescription").value=p.description||"";$("editAvailability").value=p.availability_status||"";
+ $("editDescription").value=p.description||"";
  $("editProductImages").value="";msg("editProductMsg","");
  show("editOverlay");
 }
