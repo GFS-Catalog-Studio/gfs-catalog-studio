@@ -354,6 +354,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 <button class="btn green" type="submit">Add product</button></form><p id="customerProductMsg" class="msg"></p>
 <div id="customerProductsList" class="grid"></div></div>
 <div class="panel"><h2>Your catalogues</h2><div id="customerBusinessList"><p class="muted">Loading…</p></div></div>
+ <div class="panel customer-support-panel"><h2>Need help?</h2><p class="muted">For subscription, payment, account or catalogue assistance, contact GFS Catalog Studio support.</p><p><a href="mailto:gfscatalogstudio@gmail.com?subject=GFS%20Catalog%20Studio%20Support">gfscatalogstudio@gmail.com</a></p></div>
 </section>
 
 <section id="owner" class="hidden">
@@ -423,7 +424,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 <div id="catalogueListWrap"><div class="row between catalogue-items-head"><h2 id="catalogueItemsHeading">What We Offer</h2><span id="productCount" class="muted"></span></div><div id="catalogueProducts" class="product-grid"></div><div id="cataloguePagination" class="catalogue-pagination hidden"><button id="cataloguePrev" type="button">Previous</button><span id="cataloguePageLabel" class="tiny muted"></span><button id="catalogueNext" type="button">Next</button></div></div>
 </section>
 </main>
-<footer>GFS Catalog Studio</footer>
+<footer>GFS Catalog Studio · Customer support: <a href="mailto:gfscatalogstudio@gmail.com?subject=GFS%20Catalog%20Studio%20Support">gfscatalogstudio@gmail.com</a></footer>
 <div id="photoViewer" class="photo-viewer hidden" aria-label="Photo viewer" role="dialog" aria-modal="true">
  <button class="close-viewer" id="closeViewer" type="button" aria-label="Close">×</button>
  <button class="prev-viewer" id="prevViewer" type="button" aria-label="Previous photo">‹</button>
@@ -511,7 +512,7 @@ async function start(){
   if(!currentUser){show("publicHome");return;}
   const {data:p,error:pe}=await db.from("profiles").select("display_name,role,active").eq("id",currentUser.id).maybeSingle();
   if(pe)throw pe;if(!p||!p.active){await db.auth.signOut();throw new Error("This account is inactive or has no GFS profile. Contact the GFS owner.");}
-  profile=p;$("userLabel").textContent=p.display_name||currentUser.email||"";
+  profile=p;$("userLabel").textContent=(p.display_name&&p.display_name.trim())?p.display_name:"My account";
   show("topSignOut");
   if(store&&preview){if(p.role!=="owner"&&p.role!=="customer")throw new Error("Sign in with the account that owns this catalogue to preview it.");await loadCatalogue(store,params.get("product"),true);return;}
   if(p.role==="owner"){show("owner");await loadBusinesses();}
