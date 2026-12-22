@@ -1471,5 +1471,33 @@ body.site-white:not(.public-catalogue) select option{background:#fff!important;c
 })();
 </script>
 
+
+<style id="gfs-mobile-dashboard-spacing">
+/* Give the customer header and dashboard sections comfortable breathing room. */
+@media(max-width:600px){
+  .head{padding:16px 18px!important;gap:14px!important;align-items:flex-start!important;flex-wrap:wrap!important}
+  .head>div:first-child{flex:1 1 180px;min-width:0}
+  .head>.row{flex:0 1 auto;justify-content:flex-end;gap:10px 12px!important;align-items:center}
+  #userLabel{display:block;max-width:100%;overflow-wrap:anywhere}
+  #topSignOut{padding:10px 14px!important}
+  #customer{padding:0 14px 24px!important}
+  #customer .customer-dashboard-header{display:flex;align-items:flex-start!important;gap:14px!important;flex-wrap:wrap!important;padding:18px 16px!important;margin:16px 0 18px!important}
+  #customer .customer-dashboard-header>div{flex:1 1 230px;min-width:0}
+  #customer .customer-dashboard-heading{font-size:27px!important;line-height:1.25!important;margin:0 0 12px!important}
+  #customer .customer-dashboard-description{font-size:15px!important;line-height:1.65!important;font-weight:600!important;margin:0!important}
+  #customer #customerAccountStatus{margin-top:2px;flex:0 0 auto}
+  #customer>.panel{padding:18px!important;margin:18px 0!important}
+  #customer .customer-welcome{padding:22px 20px!important}
+  #customer .customer-welcome h2{line-height:1.3!important;margin-bottom:12px!important}
+  #customer .customer-welcome>p{line-height:1.65!important;margin-bottom:18px!important}
+}
+@media(min-width:601px){
+  #customer{padding:0 18px 24px}
+  #customer .customer-dashboard-header{gap:18px!important;padding:18px 20px!important;margin:18px 0 20px!important}
+  #customer .customer-dashboard-heading{margin:0 0 10px!important}
+  #customer .customer-dashboard-description{line-height:1.6!important;font-weight:600!important}
+}
+</style>
+
 </body>
 </html>
