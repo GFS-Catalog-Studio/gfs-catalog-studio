@@ -757,7 +757,7 @@ async function openCustomerCatalogue(id){
    try{
     const phone=$("contactWhatsappNumber").value.trim();if(phone.replace(/\\D/g,"").length<7)throw new Error("Enter a valid WhatsApp number with country code.");
     const channels={};for(const ch of GFS_CONTACT_CHANNELS){const enabled=$("contactEnabled_"+ch.key).checked,value=$("contactValue_"+ch.key).value.trim();if(enabled&&!value)throw new Error("Enter your "+ch.label+" details before enabling it.");if(enabled&&ch.key==="email"&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value))throw new Error("Enter a valid email address.");if(enabled&&ch.key==="website"&&!isSafeContactUrl(value))throw new Error("Enter a complete website link beginning with https://.");channels[ch.key]={enabled,value};}
-    const {error}=await db.from("businesses").update({whatsapp_number:phone,contact_channels:channels,updated_at:new Date().toISOString()}).eq("id",b.id);if(error)throw error;b.whatsapp_number=phone;b.contact_channels=channels;msgBox.textContent="Contact settings saved successfully.";msgBox.style.color="#16834a";button.textContent="Saved";
+    const {error}=await db.from("businesses").update({whatsapp_number:phone,instagram_url:null,contact_channels:channels,updated_at:new Date().toISOString()}).eq("id",b.id);if(error)throw error;b.whatsapp_number=phone;b.contact_channels=channels;msgBox.textContent="Contact settings saved successfully.";msgBox.style.color="#16834a";button.textContent="Saved";
    }catch(err){msgBox.textContent=err.message||"Could not save settings. Please try again.";msgBox.style.color="#dc2626";button.textContent="Save contact settings";}finally{button.disabled=false;}
   });
   $("workspaceEditCatalogue").onclick=()=>editCustomerBusiness(b);$("workspacePreviewCatalogue").onclick=()=>window.open(publicUrl(b.slug)+"&preview=1","_blank","noopener");$("workspaceCopyCatalogue").onclick=()=>copyText(publicUrl(b.slug),$("workspaceCopyCatalogue"));$("workspacePublishCatalogue").onclick=()=>toggleCustomerPublish(b.id,b.is_published);$("workspaceDeleteCatalogue").onclick=()=>deleteCustomerCatalogue(b.id);
@@ -1292,7 +1292,7 @@ async function loadCatalogue(slug,productCode,preview=false){
 function renderCataloguePage(){
  const pageSize=4,totalPages=Math.max(1,Math.ceil(catalogueProducts.length/pageSize));
  const start=0,items=catalogueProducts,b=catalogueBusiness,slug=catalogueSlug;
- if(!catalogueProducts.length){$("catalogueProducts").innerHTML='<div class="empty catalogue-empty">Products will be added soon.</div>';hide("cataloguePagination");return;}
+ if(!catalogueProducts.length){$("catalogueProducts").innerHTML='<div class="empty catalogue-empty">Products will be added soon.</div>';hide("cataloguePagination");$("catalogueProducts").insertAdjacentHTML("afterend",renderCatalogueContactPanel(b));return;}
  $("catalogueProducts").innerHTML=items.map(p=>{
   const images=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);
   const link=productLink(slug,p);
