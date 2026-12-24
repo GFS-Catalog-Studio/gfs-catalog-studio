@@ -1263,7 +1263,7 @@ document.addEventListener("click",e=>{
 
 const GFS_CONTACT_CHANNELS=[
 {key:"email",label:"Email",placeholder:"hello@business.com"},{key:"instagram",label:"Instagram",placeholder:"@username or Instagram URL"},{key:"telegram",label:"Telegram",placeholder:"@username or t.me link"},{key:"tiktok",label:"TikTok",placeholder:"@username or TikTok URL"},{key:"messenger",label:"Facebook Messenger",placeholder:"Username or m.me link"},{key:"x",label:"X",placeholder:"@username or X URL"},{key:"snapchat",label:"Snapchat",placeholder:"Username or Snapchat URL"},{key:"linkedin",label:"LinkedIn",placeholder:"Profile URL or username"},{key:"website",label:"Website / Custom link",placeholder:"https://yourwebsite.com/contact"},{key:"whatsapp",label:"WhatsApp",placeholder:"Country code + phone number"}
-];
+]
 function isSafeContactUrl(v){try{const u=new URL(v);return u.protocol==="https:"||u.protocol==="http:";}catch(_){return false;}}
 function contactHref(k,v){v=String(v||"").trim();if(!v)return "";if(k==="email")return "mailto:"+v;if(isSafeContactUrl(v))return v;const lower=v.toLowerCase();if(["www.","t.me/","instagram.com/","tiktok.com/","m.me/","x.com/","snapchat.com/","linkedin.com/"].some(p=>lower.startsWith(p)))return "https://"+v;const h=v.replace(/^@/,"").split("/").filter(Boolean).join("/");const r={telegram:"https://t.me/",instagram:"https://instagram.com/",tiktok:"https://tiktok.com/@",messenger:"https://m.me/",x:"https://x.com/",snapchat:"https://snapchat.com/add/",linkedin:"https://linkedin.com/in/"};return r[k]?r[k]+encodeURIComponent(h):"";}
 function contactTargetAttrs(channel){return channel.key==="email"?"":'target="_blank" rel="noopener noreferrer"';}
