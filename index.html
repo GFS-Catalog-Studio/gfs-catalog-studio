@@ -776,12 +776,13 @@ async function editCustomerBusiness(b){
  const name=prompt("Business name:",b.name||"");if(name===null)return;
  const catalogueName=prompt("Catalogue name:",b.catalogue_name||b.name||"");if(catalogueName===null)return;
  const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
- const whatsapp=prompt("WhatsApp number (include country code):",b.whatsapp_number||"");if(whatsapp===null)return;
+ const whatsapp=prompt("WhatsApp number (optional):",b.whatsapp_number||"");if(whatsapp===null)return;
  const description=prompt("Business description:",b.description||"");if(description===null)return;
  const cleanName=name.trim(),cleanSlug=slugify(slug),cleanWhatsapp=whatsapp.trim();
- if(!cleanName||!cleanSlug||cleanWhatsapp.length<7){alert("Please enter a business name, a valid catalogue link name, and a WhatsApp number with country code.");return;}
+ if(!cleanName||!cleanSlug){alert("Please enter a business name and a valid catalogue link name.");return;}
+ if(cleanWhatsapp&&cleanWhatsapp.replace(/\\D/g,"").length<7){alert("If you add WhatsApp, enter a valid number with country code.");return;}
  const cleanCatalogueName=catalogueName.trim();if(!cleanCatalogueName){alert("Enter a catalogue name.");return;}
- const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,whatsapp_number:cleanWhatsapp,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
+ const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,whatsapp_number:cleanWhatsapp||null,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
  if(error){console.error("GFS customer business update error:",error);alert("We couldn’t save your business details just now. Please try again.");return;}
  await loadCustomerDashboard();
 }
@@ -1261,7 +1262,7 @@ document.addEventListener("click",e=>{
 });
 
 const GFS_CONTACT_CHANNELS=[
-{key:"whatsapp",label:"WhatsApp",placeholder:"Country code + phone number"},{key:"telegram",label:"Telegram",placeholder:"@username or t.me link"},{key:"instagram",label:"Instagram",placeholder:"@username or Instagram URL"},{key:"tiktok",label:"TikTok",placeholder:"@username or TikTok URL"},{key:"messenger",label:"Facebook Messenger",placeholder:"Username or m.me link"},{key:"x",label:"X",placeholder:"@username or X URL"},{key:"snapchat",label:"Snapchat",placeholder:"Username or Snapchat URL"},{key:"email",label:"Email",placeholder:"hello@business.com"},{key:"linkedin",label:"LinkedIn",placeholder:"Profile URL or username"},{key:"website",label:"Website / Custom link",placeholder:"https://yourwebsite.com/contact"}
+{key:"email",label:"Email",placeholder:"hello@business.com"},{key:"instagram",label:"Instagram",placeholder:"@username or Instagram URL"},{key:"telegram",label:"Telegram",placeholder:"@username or t.me link"},{key:"tiktok",label:"TikTok",placeholder:"@username or TikTok URL"},{key:"messenger",label:"Facebook Messenger",placeholder:"Username or m.me link"},{key:"x",label:"X",placeholder:"@username or X URL"},{key:"snapchat",label:"Snapchat",placeholder:"Username or Snapchat URL"},{key:"linkedin",label:"LinkedIn",placeholder:"Profile URL or username"},{key:"website",label:"Website / Custom link",placeholder:"https://yourwebsite.com/contact"},{key:"whatsapp",label:"WhatsApp",placeholder:"Country code + phone number"}
 ];
 function isSafeContactUrl(v){try{const u=new URL(v);return u.protocol==="https:"||u.protocol==="http:";}catch(_){return false;}}
 function contactHref(k,v){v=String(v||"").trim();if(!v)return "";if(k==="email")return "mailto:"+v;if(isSafeContactUrl(v))return v;const lower=v.toLowerCase();if(["www.","t.me/","instagram.com/","tiktok.com/","m.me/","x.com/","snapchat.com/","linkedin.com/"].some(p=>lower.startsWith(p)))return "https://"+v;const h=v.replace(/^@/,"").split("/").filter(Boolean).join("/");const r={telegram:"https://t.me/",instagram:"https://instagram.com/",tiktok:"https://tiktok.com/@",messenger:"https://m.me/",x:"https://x.com/",snapchat:"https://snapchat.com/add/",linkedin:"https://linkedin.com/in/"};return r[k]?r[k]+encodeURIComponent(h):"";}
