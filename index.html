@@ -1282,7 +1282,7 @@ function contactGlyph(k){
 }
 function renderAdditionalContactLinks(b){return "";}
 function primaryContactHref(b,channel,message){if(!channel)return "";if(channel.key==="whatsapp")return waUrl(channel.value,message||"Hello, I’m interested in this. Please share the details and next step.");return contactHref(channel.key,channel.value);}
-function primaryContactLabel(channel){return channel?(channel.key==="whatsapp"?"Order on WhatsApp":"Make enquiry"):"";}
+function primaryContactLabel(channel){return channel?(channel.key==="whatsapp"?"Order on WhatsApp":"Make enquiry via "+channel.label):"";}
 function renderCatalogueContactPanel(b){return "";}
 function renderContactSettingsForm(b){const current=primaryContactChannel(b),value=current?.value||b.whatsapp_number||"",selected=current?.key||"whatsapp";const options=GFS_CONTACT_CHANNELS.map(x=>'<option value="'+x.key+'" '+(selected===x.key?"selected":"")+'>'+esc(x.label)+'</option>').join("");return '<section class="panel gfs-contact-settings"><h2>Contact method for this catalogue</h2><p>Choose one contact method. Every product in this catalogue will use it.</p><form id="contactSettingsForm"><label for="contactMethodSelect">Contact method</label><select id="contactMethodSelect">'+options+'</select><label for="contactMethodValue">Contact details</label><input id="contactMethodValue" value="'+esc(value)+'" placeholder="'+esc(current?.placeholder||GFS_CONTACT_CHANNELS[0].placeholder)+'" required><p id="contactSettingsMsg" class="msg" role="status" aria-live="polite"></p><button class="btn green" type="submit">Save contact method</button></form></section>';}
 
