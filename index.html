@@ -520,7 +520,7 @@ async function start(){
   else if(p.role==="worker"){show("worker");await loadWorkerDashboard();}
   else if(p.role==="customer"){show("customer");await loadCustomerDashboard();await handlePaymentReturn(params);}
   else throw new Error("This account does not have a valid role.");
- }catch(e){console.error("GFS app startup error:",e);hide("loading");hideMain();show("setup");$("setupMsg").textContent="We’re having trouble opening GFS Catalog Studio right now. Please refresh the page. If the problem continues, contact GFS support."}
+ }catch(e){console.error("GFS app startup error:",e);hide("loading");hideMain();show("setup");const detail=String(e&&e.message?e.message:e||"Unknown startup error").slice(0,240);$("setupMsg").textContent="Startup error: "+detail+" — Please refresh the page. If the problem continues, contact GFS support."}
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();msg("loginMsg","Signing in…");
