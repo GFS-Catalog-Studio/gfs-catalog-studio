@@ -1665,7 +1665,8 @@ body.public-catalogue[data-catalogue-theme="black"] #gfsMultiBasket{background:#
   let basket=document.getElementById("gfsMultiBasket");
   if(!basket){basket=document.createElement("div");basket.id="gfsMultiBasket";basket.hidden=true;document.body.appendChild(basket);}
   const items=selectedProducts(),count=items.length,total=items.reduce((n,x)=>n+x.quantity,0);
-  if(!count){basket.hidden=true;basket.innerHTML="";return;}
+  const list=document.getElementById("catalogueListWrap"),detail=document.getElementById("productDetail");
+  if(!count||(list&&list.classList.contains("hidden"))||(detail&&!detail.classList.contains("hidden"))){basket.hidden=true;basket.innerHTML="";return;}
   const b=catalogueBusiness||{},channel=primaryContactChannel(b);
   const href=channel?primaryContactHref(b,channel,makeMessage(items)):"";
   basket.innerHTML='<div class="gfs-multi-count">'+count+' product'+(count===1?"":"s")+' selected · '+total+' item'+(total===1?"":"s")+'</div>'+(href?'<a class="gfs-multi-send" href="'+esc(href)+'" '+contactTargetAttrs(channel)+'>Send combined enquiry</a>':'<span class="gfs-multi-count">Contact method not set</span>');
@@ -1718,5 +1719,6 @@ body.public-catalogue[data-catalogue-theme="black"] #gfsMultiBasket{background:#
 })();
 </script>
 
+<!-- GFS multi-product selection preview build -->
 </body>
 </html>
