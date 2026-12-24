@@ -770,13 +770,11 @@ async function editCustomerBusiness(b){
  const name=prompt("Business name:",b.name||"");if(name===null)return;
  const catalogueName=prompt("Catalogue name:",b.catalogue_name||b.name||"");if(catalogueName===null)return;
  const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
- const whatsapp=prompt("WhatsApp number (optional):",b.whatsapp_number||"");if(whatsapp===null)return;
  const description=prompt("Business description:",b.description||"");if(description===null)return;
- const cleanName=name.trim(),cleanSlug=slugify(slug),cleanWhatsapp=whatsapp.trim();
+ const cleanName=name.trim(),cleanSlug=slugify(slug);
  if(!cleanName||!cleanSlug){alert("Please enter a business name and a valid catalogue link name.");return;}
- if(cleanWhatsapp&&cleanWhatsapp.replace(/\\D/g,"").length<7){alert("If you add WhatsApp, enter a valid number with country code.");return;}
  const cleanCatalogueName=catalogueName.trim();if(!cleanCatalogueName){alert("Enter a catalogue name.");return;}
- const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,whatsapp_number:cleanWhatsapp||null,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
+ const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
  if(error){console.error("GFS customer business update error:",error);alert("We couldn’t save your business details just now. Please try again.");return;}
  await loadCustomerDashboard();
 }
