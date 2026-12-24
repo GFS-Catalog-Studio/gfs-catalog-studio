@@ -1644,7 +1644,7 @@ body.public-catalogue[data-catalogue-theme="black"] #gfsMultiBasket{background:#
 <script id="gfs-multi-product-enquiry-script">
 (function(){
  const selected=new Map();
- let observer=null;
+ let observer=null,activeSlug="";
  function productFor(card){const id=card?.dataset?.gfsProductId;return (catalogueProducts||[]).find(p=>String(p.id)===String(id));}
  function selectedProducts(){return Array.from(selected.entries()).map(([id,quantity])=>({product:(catalogueProducts||[]).find(p=>String(p.id)===String(id)),quantity})).filter(x=>x.product);}
  function makeMessage(items){
@@ -1674,18 +1674,19 @@ body.public-catalogue[data-catalogue-theme="black"] #gfsMultiBasket{background:#
  function enhanceCards(){
   const root=document.getElementById("catalogueProducts");
   if(!root)return;
+  const currentSlug=String(catalogueSlug||"");
+  if(activeSlug!==currentSlug){selected.clear();activeSlug=currentSlug;}
   root.querySelectorAll(".card[data-gfs-product-id]").forEach(card=>{
-   if(card.querySelector(".gfs-multi-select"))return;
    const p=productFor(card),body=card.querySelector(".card-body");
    if(!p||!body)return;
+   let controls=card.querySelector(".gfs-multi-controls");
+   if(controls){const qty=selected.get(String(p.id)),toggle=controls.querySelector(".gfs-multi-select"),stepper=controls.querySelector(".gfs-multi-qty");if(toggle){toggle.setAttribute("aria-pressed",String(!!qty));toggle.textContent=qty?"✓ Added to selection":"＋ Add to selection";}if(stepper){stepper.hidden=!qty;const value=stepper.querySelector(".gfs-qty-value");if(value)value.textContent=String(qty||1);}return;}
    const unavailable=p.availability_status==="out_of_stock";
-   const controls=document.createElement("div");
+   controls=document.createElement("div");
    controls.className="gfs-multi-controls";
    controls.innerHTML='<button type="button" class="gfs-multi-select" aria-pressed="false" '+(unavailable?'disabled aria-disabled="true"':'')+'>'+(unavailable?"Currently unavailable":"＋ Add to selection")+'</button><div class="gfs-multi-qty" hidden><button type="button" class="gfs-qty-minus" aria-label="Decrease quantity">−</button><span class="gfs-qty-value">1</span><button type="button" class="gfs-qty-plus" aria-label="Increase quantity">＋</button></div>';
    const actions=body.querySelector(".product-actions");
    if(actions)actions.insertAdjacentElement("afterend",controls);else body.appendChild(controls);
-   const qty=selected.get(String(p.id));
-   if(qty){controls.querySelector(".gfs-multi-select").setAttribute("aria-pressed","true");controls.querySelector(".gfs-multi-select").textContent="✓ Added to selection";controls.querySelector(".gfs-multi-qty").hidden=false;controls.querySelector(".gfs-qty-value").textContent=String(qty);}
   });
   renderBasket();
  }
