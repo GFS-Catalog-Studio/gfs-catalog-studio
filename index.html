@@ -750,7 +750,7 @@ async function openCustomerCatalogue(id){
  if(list)list.classList.add("hidden");if(create)create.classList.add("hidden");$("customerExtraCataloguePanel")?.classList.add("hidden");panel.classList.remove("hidden");
  $("customerProductBusiness").innerHTML='<option value="'+esc(b.id)+'">'+esc(b.catalogue_name||b.name)+'</option>';$("customerProductBusiness").value=b.id;$("customerProductCurrency").value=b.currency_code||"NGN";
  let head=$("customerCatalogueWorkspaceHeader");if(!head){head=document.createElement("div");head.id="customerCatalogueWorkspaceHeader";panel.insertBefore(head,panel.firstChild.nextSibling);}
- head.innerHTML='<div class="panel"><div class="row between"><div><h2>'+esc(b.name)+'</h2><p class="tiny muted">'+esc(b.catalogue_name||"") +'</p></div><span class="status">'+(b.is_published?"PUBLISHED":"UNPUBLISHED")+'</span></div><div class="row"><button class="btn plain" id="workspaceEditCatalogue" type="button">Edit catalogue details</button><button class="btn plain" id="workspacePreviewCatalogue" type="button">Preview</button><button class="btn plain" id="workspaceCopyCatalogue" type="button">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" id="workspacePublishCatalogue" type="button">'+(b.is_published?"Unpublish":"Publish")+'</button><button class="btn danger" id="workspaceDeleteCatalogue" type="button">Delete catalogue</button></div></div>';
+ head.innerHTML='<div class="panel"><div class="row between"><div><h2>'+esc(b.name)+'</h2><p class="tiny muted">'+esc(b.catalogue_name||"") +'</p></div><span class="status">'+(b.is_published?"PUBLISHED":"UNPUBLISHED")+'</span></div><div class="row"><button class="btn plain" id="workspaceEditCatalogue" type="button">Edit catalogue details &amp; branding</button><button class="btn plain" id="workspacePreviewCatalogue" type="button">Preview</button><button class="btn plain" id="workspaceCopyCatalogue" type="button">Copy link</button><button class="btn '+(b.is_published?"pink":"green")+'" id="workspacePublishCatalogue" type="button">'+(b.is_published?"Unpublish":"Publish")+'</button><button class="btn danger" id="workspaceDeleteCatalogue" type="button">Delete catalogue</button></div></div>';
  head.insertAdjacentHTML("beforeend",renderContactSettingsForm(b));
   $("contactSettingsForm").addEventListener("submit",async e=>{
    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),msgBox=$("contactSettingsMsg"),key=$("contactMethodSelect").value,channel=GFS_CONTACT_CHANNELS.find(x=>x.key===key),value=$("contactMethodValue").value.trim();button.disabled=true;button.textContent="Saving…";msgBox.textContent="";
@@ -767,16 +767,59 @@ async function deleteCustomerCatalogue(id){
 }
 async function editCustomerBusiness(b){
  if(!b)return;
- const name=prompt("Business name:",b.name||"");if(name===null)return;
- const catalogueName=prompt("Catalogue name:",b.catalogue_name||b.name||"");if(catalogueName===null)return;
- const slug=prompt("Catalogue link name (letters and numbers):",b.slug||"");if(slug===null)return;
- const description=prompt("Business description:",b.description||"");if(description===null)return;
- const cleanName=name.trim(),cleanSlug=slugify(slug);
- if(!cleanName||!cleanSlug){alert("Please enter a business name and a valid catalogue link name.");return;}
- const cleanCatalogueName=catalogueName.trim();if(!cleanCatalogueName){alert("Enter a catalogue name.");return;}
- const {error}=await db.from("businesses").update({name:cleanName,catalogue_name:cleanCatalogueName,slug:cleanSlug,description:description.trim()||null,updated_at:new Date().toISOString()}).eq("id",b.id);
- if(error){console.error("GFS customer business update error:",error);alert("We couldn’t save your business details just now. Please try again.");return;}
- await loadCustomerDashboard();
+ let overlay=$("customerCatalogueEditOverlay");
+ if(!overlay){
+  overlay=document.createElement("div");
+  overlay.id="customerCatalogueEditOverlay";
+  overlay.className="edit-overlay hidden";
+  overlay.innerHTML='<div class="edit-box" role="dialog" aria-modal="true" aria-labelledby="customerCatalogueEditTitle"><div class="row between"><h2 id="customerCatalogueEditTitle">Edit catalogue details &amp; branding</h2><button class="btn plain" type="button" data-catalogue-edit-close aria-label="Close">✕</button></div><p class="tiny muted">Update your business identity, catalogue details, logo and cover photo. Your saved changes will appear on your public catalogue.</p><form id="customerCatalogueEditForm"><label for="customerEditBusinessName">Business name *</label><input id="customerEditBusinessName" required maxlength="120"><label for="customerEditCatalogueName">Catalogue name *</label><input id="customerEditCatalogueName" required maxlength="120"><label for="customerEditSlug">Catalogue link name *</label><input id="customerEditSlug" required maxlength="80"><label for="customerEditDescription">Business description</label><textarea id="customerEditDescription" maxlength="1000" placeholder="Introduce your business"></textarea><div class="panel"><h3>Business logo</h3><div class="row" style="align-items:center;gap:12px"><img id="customerEditLogoPreview" class="hidden" alt="Current business logo" style="width:84px;height:84px;object-fit:contain;border:1px solid #e5e7eb;border-radius:10px;background:#fff;padding:5px"><span id="customerEditLogoEmpty" class="tiny muted">No logo uploaded yet.</span></div><label for="customerEditLogo">Upload or replace logo</label><input id="customerEditLogo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="tiny muted">Use JPG, PNG, WEBP or GIF. Maximum file size: 10 MB.</p><label class="row" style="font-weight:600;gap:8px"><input id="customerEditRemoveLogo" type="checkbox" style="width:auto"> Remove current logo</label></div><div class="panel"><h3>Catalogue cover photo</h3><img id="customerEditCoverPreview" class="hidden" alt="Current catalogue cover" style="width:100%;max-height:150px;object-fit:cover;border:1px solid #e5e7eb;border-radius:10px"><span id="customerEditCoverEmpty" class="tiny muted">No cover photo uploaded yet.</span><label for="customerEditCover">Upload or replace cover photo</label><input id="customerEditCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="tiny muted">Use a wide image. Maximum file size: 10 MB.</p><label class="row" style="font-weight:600;gap:8px"><input id="customerEditRemoveCover" type="checkbox" style="width:auto"> Remove current cover photo</label></div><p id="customerCatalogueEditMsg" class="msg" role="status" aria-live="polite"></p><div class="row"><button id="customerCatalogueEditSave" class="btn green" type="submit">Save changes</button><button class="btn plain" type="button" data-catalogue-edit-close>Cancel</button></div></form></div>';
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll("[data-catalogue-edit-close]").forEach(btn=>btn.addEventListener("click",()=>overlay.classList.add("hidden")));
+  overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.classList.add("hidden");});
+  $("customerEditLogo").addEventListener("change",()=>{const file=$("customerEditLogo").files[0];if(file){$("customerEditRemoveLogo").checked=false;$("customerEditLogoPreview").src=URL.createObjectURL(file);$("customerEditLogoPreview").classList.remove("hidden");$("customerEditLogoEmpty").classList.add("hidden");}});
+  $("customerEditCover").addEventListener("change",()=>{const file=$("customerEditCover").files[0];if(file){$("customerEditRemoveCover").checked=false;$("customerEditCoverPreview").src=URL.createObjectURL(file);$("customerEditCoverPreview").classList.remove("hidden");$("customerEditCoverEmpty").classList.add("hidden");}});
+  $("customerEditRemoveLogo").addEventListener("change",()=>{if($("customerEditRemoveLogo").checked){$("customerEditLogo").value="";$("customerEditLogoPreview").classList.add("hidden");$("customerEditLogoEmpty").textContent="Logo will be removed when you save."; $("customerEditLogoEmpty").classList.remove("hidden");}});
+  $("customerEditRemoveCover").addEventListener("change",()=>{if($("customerEditRemoveCover").checked){$("customerEditCover").value="";$("customerEditCoverPreview").classList.add("hidden");$("customerEditCoverEmpty").textContent="Cover photo will be removed when you save."; $("customerEditCoverEmpty").classList.remove("hidden");}});
+ }
+ $("customerEditBusinessName").value=b.name||"";
+ $("customerEditCatalogueName").value=b.catalogue_name||b.name||"";
+ $("customerEditSlug").value=b.slug||"";
+ $("customerEditDescription").value=b.description||"";
+ $("customerEditLogo").value="";$("customerEditCover").value="";
+ $("customerEditRemoveLogo").checked=false;$("customerEditRemoveCover").checked=false;
+ $("customerEditLogoEmpty").textContent=b.logo_url?"":"No logo uploaded yet.";
+ $("customerEditLogoEmpty").classList.toggle("hidden",!!b.logo_url);
+ $("customerEditLogoPreview").classList.toggle("hidden",!b.logo_url);if(b.logo_url)$("customerEditLogoPreview").src=b.logo_url;
+ $("customerEditCoverEmpty").textContent=b.cover_url?"":"No cover photo uploaded yet.";
+ $("customerEditCoverEmpty").classList.toggle("hidden",!!b.cover_url);
+ $("customerEditCoverPreview").classList.toggle("hidden",!b.cover_url);if(b.cover_url)$("customerEditCoverPreview").src=b.cover_url;
+ $("customerCatalogueEditMsg").textContent="";
+ $("customerCatalogueEditSave").disabled=false;$("customerCatalogueEditSave").textContent="Save changes";
+ overlay.classList.remove("hidden");
+ const form=$("customerCatalogueEditForm");
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const save=$("customerCatalogueEditSave"),message=$("customerCatalogueEditMsg");
+  const name=$("customerEditBusinessName").value.trim(),catalogueName=$("customerEditCatalogueName").value.trim(),cleanSlug=slugify($("customerEditSlug").value),description=$("customerEditDescription").value.trim();
+  if(!name||!catalogueName||!cleanSlug){message.textContent="Enter a business name, catalogue name and valid catalogue link name.";message.style.color="#dc2626";return;}
+  save.disabled=true;save.textContent="Saving…";message.textContent="Saving catalogue details and images…";message.style.color="";
+  try{
+   const logoFile=$("customerEditLogo").files[0],coverFile=$("customerEditCover").files[0];
+   let logoUrl=b.logo_url||null,coverUrl=b.cover_url||null;
+   if(logoFile)logoUrl=await uploadSingleImage(logoFile,"business-logos");
+   else if($("customerEditRemoveLogo").checked)logoUrl=null;
+   if(coverFile)coverUrl=await uploadSingleImage(coverFile,"business-covers");
+   else if($("customerEditRemoveCover").checked)coverUrl=null;
+   const {error}=await db.from("businesses").update({name,catalogue_name:catalogueName,slug:cleanSlug,description:description||null,logo_url:logoUrl,cover_url:coverUrl,updated_at:new Date().toISOString()}).eq("id",b.id);
+   if(error)throw error;
+   overlay.classList.add("hidden");
+   await loadCustomerDashboard();
+  }catch(err){
+   console.error("GFS customer catalogue details and branding update error:",err);
+   message.textContent=err?.message||"We couldn’t save your catalogue details. Please try again.";
+   message.style.color="#dc2626";save.disabled=false;save.textContent="Save changes";
+  }
+ };
 }
 async function toggleCustomerPublish(id,published){
  const {error}=await db.from("businesses").update({is_published:!published,updated_at:new Date().toISOString()}).eq("id",id);
