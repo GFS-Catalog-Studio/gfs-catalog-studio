@@ -778,8 +778,6 @@ async function editCustomerBusiness(b){
   overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.classList.add("hidden");});
   $("customerEditLogo").addEventListener("change",()=>{const file=$("customerEditLogo").files[0];if(file){$("customerEditRemoveLogo").checked=false;$("customerEditLogoPreview").src=URL.createObjectURL(file);$("customerEditLogoPreview").classList.remove("hidden");$("customerEditLogoEmpty").classList.add("hidden");}});
   $("customerEditCover").addEventListener("change",()=>{const file=$("customerEditCover").files[0];if(file){$("customerEditRemoveCover").checked=false;$("customerEditCoverPreview").src=URL.createObjectURL(file);$("customerEditCoverPreview").classList.remove("hidden");$("customerEditCoverEmpty").classList.add("hidden");}});
-  $("customerEditRemoveLogo").addEventListener("change",()=>{if($("customerEditRemoveLogo").checked){$("customerEditLogo").value="";$("customerEditLogoPreview").classList.add("hidden");$("customerEditLogoEmpty").textContent="Logo will be removed when you save."; $("customerEditLogoEmpty").classList.remove("hidden");}});
-  $("customerEditRemoveCover").addEventListener("change",()=>{if($("customerEditRemoveCover").checked){$("customerEditCover").value="";$("customerEditCoverPreview").classList.add("hidden");$("customerEditCoverEmpty").textContent="Cover photo will be removed when you save."; $("customerEditCoverEmpty").classList.remove("hidden");}});
  }
  $("customerEditBusinessName").value=b.name||"";
  $("customerEditCatalogueName").value=b.catalogue_name||b.name||"";
@@ -787,6 +785,8 @@ async function editCustomerBusiness(b){
  $("customerEditDescription").value=b.description||"";
  $("customerEditLogo").value="";$("customerEditCover").value="";
  $("customerEditRemoveLogo").checked=false;$("customerEditRemoveCover").checked=false;
+ $("customerEditRemoveLogo").onchange=()=>{if($("customerEditRemoveLogo").checked){$("customerEditLogo").value="";$("customerEditLogoPreview").classList.add("hidden");$("customerEditLogoEmpty").textContent="Logo will be removed when you save.";$("customerEditLogoEmpty").classList.remove("hidden");}else{$("customerEditLogoEmpty").textContent=b.logo_url?"":"No logo uploaded yet.";$("customerEditLogoEmpty").classList.toggle("hidden",!!b.logo_url);$("customerEditLogoPreview").classList.toggle("hidden",!b.logo_url);if(b.logo_url)$("customerEditLogoPreview").src=b.logo_url;}};
+ $("customerEditRemoveCover").onchange=()=>{if($("customerEditRemoveCover").checked){$("customerEditCover").value="";$("customerEditCoverPreview").classList.add("hidden");$("customerEditCoverEmpty").textContent="Cover photo will be removed when you save.";$("customerEditCoverEmpty").classList.remove("hidden");}else{$("customerEditCoverEmpty").textContent=b.cover_url?"":"No cover photo uploaded yet.";$("customerEditCoverEmpty").classList.toggle("hidden",!!b.cover_url);$("customerEditCoverPreview").classList.toggle("hidden",!b.cover_url);if(b.cover_url)$("customerEditCoverPreview").src=b.cover_url;}};
  $("customerEditLogoEmpty").textContent=b.logo_url?"":"No logo uploaded yet.";
  $("customerEditLogoEmpty").classList.toggle("hidden",!!b.logo_url);
  $("customerEditLogoPreview").classList.toggle("hidden",!b.logo_url);if(b.logo_url)$("customerEditLogoPreview").src=b.logo_url;
