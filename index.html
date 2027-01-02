@@ -6,13 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Create professional online catalogues for physical products, digital products, services, subscriptions and bookings. Share one link and let customers reach you through WhatsApp, email, social media or your website.">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="canonical" href="https://gfs-catalog-studio.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GFS Catalog Studio">
 <meta property="og:title" content="GFS Catalog Studio | Products, Services & Digital Catalogues">
 <meta property="og:description" content="Showcase physical products, digital products, services, subscriptions and booking packages in a professional online catalogue.">
 <meta property="og:url" content="https://gfs-catalog-studio.pages.dev/">
+<meta property="og:image" content="https://logo-test-gfs.gfs-catalog-studio.pages.dev/assets/gfs-brand-icon.svg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="GFS Catalog Studio | Products, Services & Digital Catalogues">
 <meta name="twitter:description" content="Showcase physical products, digital products, services, subscriptions and booking packages in a professional online catalogue.">
@@ -20,13 +21,15 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <title>GFS Catalog Studio</title>
+<link rel="icon" type="image/svg+xml" href="/assets/gfs-brand-icon.svg">
+<link rel="apple-touch-icon" href="/assets/gfs-brand-icon.svg">
 <style>
 :root{--green:#128C4A;--pink:#f7d7e8;--ink:#111827;--muted:#667085;--line:#e5e7eb;--bg:#fff;--soft:#faf7f9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--green)}
 header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
 .head{max-width:1150px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:900;font-size:21px;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px}
+.brand{font-weight:900;font-size:21px;letter-spacing:.3px}.brand-lockup{display:flex;align-items:center;gap:10px}.brand-icon{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px}.brand-copy{min-width:0}.home-brand-icon{width:42px;height:42px;object-fit:contain;vertical-align:middle;margin:0 8px 0 0}.sub{color:var(--muted);font-size:13px}
 .wrap{max-width:1150px;margin:auto;padding:0 0 24px}
 h1{font-size:29px;line-height:1.15;margin:10px 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
 #customer .customer-dashboard-heading{font-weight:900;color:var(--ink);letter-spacing:.1px}#customer .customer-dashboard-description{font-size:15px;font-weight:800;line-height:1.45;color:var(--ink);margin:0 0 8px}
@@ -198,7 +201,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 <meta name="google-site-verification" content="VtLRfNWSGLcblt72fUkS7lUn7GPmI0dw7aow9FZJf-I" />
 </head>
 <body>
-<header><div class="head"><div><div class="brand">GFS CATALOG STUDIO</div><div class="sub">Professional catalogues for products, services & more</div></div><div class="row"><button id="siteThemeToggle" class="btn plain" type="button" aria-label="Switch website colour theme">Switch to white</button><span id="userLabel" class="tiny muted"></span><button id="topSignOut" class="btn plain hidden" type="button">Sign out</button></div></div></header>
+<header><div class="head"><div class="brand-lockup"><img class="brand-icon" src="/assets/gfs-brand-icon.svg" alt="GFS Catalog Studio icon"><div class="brand-copy"><div class="brand">GFS CATALOG STUDIO</div><div class="sub">Professional catalogues for products, services & more</div></div></div><div class="row"><button id="siteThemeToggle" class="btn plain" type="button" aria-label="Switch website colour theme">Switch to white</button><span id="userLabel" class="tiny muted"></span><button id="topSignOut" class="btn plain hidden" type="button">Sign out</button></div></div></header>
 <main class="wrap">
 <section id="loading" class="notice">Loading GFS Catalog Studio…</section>
 <section id="setup" class="panel hidden"><h2>Connection problem</h2><p id="setupMsg" class="muted">The app could not connect. Please check the Supabase configuration.</p></section>
@@ -226,7 +229,7 @@ body.public-catalogue[data-catalogue-theme="black"] .product-actions .order-acti
 @media(max-width:600px){#publicHome{padding:15px 12px 28px}#publicHome .home-hero{padding:26px 19px;border-radius:15px}#publicHome .home-hero p{font-size:15px}#publicHome .home-actions a{flex:1}}
 </style>
 <div class="home-hero">
-  <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">GFS Catalog Studio</p>
+  <p style="display:flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px"><img class="home-brand-icon" src="/assets/gfs-brand-icon.svg" alt="">GFS Catalog Studio</p>
   <h1 id="publicHomeTitle">One Professional Catalogue. One Link.</h1>
   <p>Create and manage a professional online catalogue for your products, digital products, services, subscriptions or business packages. Give customers one simple link to explore what you offer and reach your business through your chosen contact channel — WhatsApp, email, Instagram, Facebook, TikTok, YouTube, Telegram, X, LinkedIn, Snapchat or your website.</p>
   <div class="home-actions">
